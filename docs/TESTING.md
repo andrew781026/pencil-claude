@@ -292,9 +292,14 @@ npx playwright test e2e/cart.spec.js --project=desktop   # 只跑單一檔案／
 | `e2e/checkout.spec.js` | 登入 → 結帳表單驗證 → 建立訂單 → 導向綠界 → 我的訂單／訂單詳情出現待付款；未滿免運門檻時運費單獨列出並計入購物車、結帳、綠界與訂單金額 |
 | `e2e/order-result.spec.js` | 付款成功、付款失敗、結果未回傳時自動查詢並可重新確認、不能看別人的訂單 |
 | `e2e/admin.spec.js` | 管理員進入商品／訂單管理、一般會員被擋 |
+| `e2e/splash-intro.spec.js` | Splash：Vue 未載入時顯示、掛載後移除；開場：首次進首頁顯示、進入花店／略過／Esc 關閉並記錄、鎖捲動與焦點、非首頁不顯示、減少動態效果 |
 | `e2e/template-flash.spec.js` | 攔下 Vue CDN，確認前台、需登入頁、後台在 Vue 掛載前都不露出 `{{ }}`；Vue 載入後正常顯示 |
 
 共用工具在 `e2e/helpers.js`：API 註冊／登入、寫入 localStorage 登入狀態、API 建單、`shot()` 具名全頁截圖、`waitForVue()`。
+
+> **預設已看過首次進站開場**：`playwright.config.js` 的 `use.storageState` 預先寫入 `flower_intro_seen`，其他案例進首頁不會被開場擋住。要測開場時以 `test.use({ storageState: { cookies: [], origins: [] } })` 模擬全新瀏覽器。
+>
+> **固定覆蓋層截圖用 `shot(page, testInfo, name, { fullPage: false })`**：全頁截圖會把覆蓋層底下的頁面也印出來。
 
 > **操作表單前先 `await waitForVue(page)`**：Vue 從 CDN 載入，CI 上較慢；在 `@submit.prevent` 綁定前點送出，表單會原生送出並重新載入，導致測試不穩定。
 

@@ -2,6 +2,8 @@
 <html lang="zh-TW">
 <%- include('../partials/head') %>
 <body class="storefront min-h-screen flex flex-col bg-paper text-ink font-sans antialiased">
+  <% if (typeof showIntro !== 'undefined' && showIntro) { %><%- include('../partials/intro') %><% } %>
+  <%- include('../partials/splash') %>
   <%- include('../partials/header') %>
   <main class="flex-1 w-full">
     <%- body %>
@@ -17,5 +19,7 @@
   <% if (typeof pageScript !== 'undefined' && pageScript) { %>
   <script src="/js/pages/<%= pageScript %>.js"></script>
   <% } %>
+  <script src="/js/splash.js"></script>
+  <% if (typeof showIntro !== 'undefined' && showIntro) { %><script src="/js/intro.js"></script><% } %>
 </body>
 </html>

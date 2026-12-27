@@ -5,6 +5,9 @@
 ## [Unreleased]
 
 ### Added
+- Splash 首屏載入（前台每頁）：直排品牌字＋花莖線載入動畫，Vue 掛載後淡出；延遲 300ms 才出現，快速載入不閃現
+- 首次進站開場（僅首頁、只出現一次）：花曆月頁設計，「進入花店」／「略過」／Esc 關閉後月頁向上翻起離場；設計稿新增桌機與手機各 2 幅
+- E2E `splash-intro.spec.js`；Playwright 預設 storageState 視為已看過開場
 - GitHub Actions CI（`.github/workflows/ci.yml`）：PR／push main 自動執行 API 測試與 Playwright E2E，上傳 HTML 報告與錄影截圖為 artifact；Playwright 於 CI 啟用重試 1 次、`forbidOnly`、`github` reporter
 - 綠界 ECPay AIO 金流串接：結帳後導向綠界付款頁面完成真實付款流程
 - 新增 `src/utils/ecpay.js` 工具模組：CheckMacValue 簽章產生/驗證、ECPay 專用 URL 編碼、QueryTradeInfo API 查詢

@@ -22,6 +22,11 @@ module.exports = defineConfig({
     screenshot: 'on',
     trace: 'retain-on-failure',
     locale: 'zh-TW',
+    // 預設視為已看過首次進站開場，避免擋住其他案例；開場本身在 intro.spec.js 以空白 storageState 測試
+    storageState: {
+      cookies: [],
+      origins: [{ origin: BASE_URL, localStorage: [{ name: 'flower_intro_seen', value: '1' }] }],
+    },
     timezoneId: 'Asia/Taipei',
   },
   projects: [

@@ -73,7 +73,54 @@
 .ink-in > span:nth-child(3) { animation-delay: 0.5s; }
 .ink-in > span:nth-child(4) { animation-delay: 0.7s; }
 
+/* Splash：延遲淡入（快速載入時不閃現）、花莖線由上往下抽長、離場淡出 */
+@keyframes splash-in {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+@keyframes splash-stem {
+  0% { transform: scaleY(0); transform-origin: top; }
+  55% { transform: scaleY(1); transform-origin: top; }
+  56% { transform: scaleY(1); transform-origin: bottom; }
+  100% { transform: scaleY(0); transform-origin: bottom; }
+}
+.splash {
+  animation: splash-in 0.3s ease 0.3s both;
+}
+.splash-stem {
+  animation: splash-stem 1.8s cubic-bezier(0.6, 0, 0.3, 1) infinite;
+}
+.splash.splash-hide {
+  opacity: 0;
+  pointer-events: none;
+  animation: none;
+  transition: opacity 0.35s ease;
+}
+
+/* 首次進站開場：月頁向上翻起離場 */
+.intro-open,
+.intro-open body {
+  overflow: hidden;
+}
+.intro.intro-leave {
+  transform: perspective(1200px) translateY(-100%) rotateX(8deg);
+  transform-origin: top center;
+  box-shadow: 0 24px 48px rgba(31, 43, 58, 0.18);
+  pointer-events: none;
+  transition: transform 0.7s cubic-bezier(0.7, 0, 0.3, 1), box-shadow 0.7s ease;
+}
+
 @media (prefers-reduced-motion: reduce) {
+  .splash-stem {
+    animation: none;
+    transform: scaleY(0.42);
+    transform-origin: top;
+  }
+  .intro.intro-leave {
+    transform: none;
+    opacity: 0;
+    transition: opacity 0.2s ease;
+  }
   .ink-in > span {
     animation: none;
     opacity: 1;

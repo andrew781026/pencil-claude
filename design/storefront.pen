@@ -11044,6 +11044,636 @@
               ]
             }
           ]
+        },
+        {
+          "type": "frame",
+          "id": "iv7Hw",
+          "x": 17240,
+          "y": 0,
+          "name": "Splash 載入 Desktop",
+          "width": 1440,
+          "height": 900,
+          "fill": "$paper",
+          "gap": 40,
+          "padding": [
+            0,
+            0,
+            0,
+            220
+          ],
+          "alignItems": "center",
+          "clip": true,
+          "children": [
+            {
+              "type": "text",
+              "id": "Y07GX",
+              "name": "Splash Brand",
+              "fill": "$ink",
+              "fontFamily": "$font-display",
+              "fontSize": 72,
+              "fontWeight": "700",
+              "lineHeight": 1.1,
+              "content": "花\n漾\n生\n活"
+            },
+            {
+              "type": "frame",
+              "id": "B4fdQ",
+              "name": "Splash Stem",
+              "width": 2,
+              "height": 400,
+              "fill": "$line",
+              "layout": "vertical",
+              "children": [
+                {
+                  "type": "rectangle",
+                  "id": "gM2QD",
+                  "name": "Stem Progress",
+                  "width": 2,
+                  "height": 168,
+                  "fill": "$rouge"
+                }
+              ]
+            },
+            {
+              "type": "text",
+              "id": "GDXwx",
+              "name": "Splash Caption",
+              "fill": "$ink-muted",
+              "fontFamily": "$font-display",
+              "fontSize": 18,
+              "fontWeight": "normal",
+              "lineHeight": 1.1,
+              "content": "正\n在\n整\n理\n今\n天\n的\n花"
+            }
+          ]
+        },
+        {
+          "type": "frame",
+          "id": "AqgKo",
+          "x": 18880,
+          "y": 0,
+          "name": "首次進站 開場 Desktop",
+          "width": 1440,
+          "height": 900,
+          "fill": "$paper",
+          "layout": "vertical",
+          "clip": true,
+          "children": [
+            {
+              "type": "frame",
+              "id": "ld1yB",
+              "name": "Intro Top Bar",
+              "width": "fill_container",
+              "padding": [
+                28,
+                64
+              ],
+              "justifyContent": "space_between",
+              "alignItems": "center",
+              "children": [
+                {
+                  "type": "frame",
+                  "id": "UIavQ",
+                  "name": "Binding Holes",
+                  "gap": 22,
+                  "children": [
+                    {
+                      "type": "ellipse",
+                      "id": "LtKR5",
+                      "name": "Binding Hole 1",
+                      "width": 10,
+                      "height": 10,
+                      "fill": "$line"
+                    },
+                    {
+                      "type": "ellipse",
+                      "id": "Pi9Cl",
+                      "name": "Binding Hole 2",
+                      "width": 10,
+                      "height": 10,
+                      "fill": "$line"
+                    },
+                    {
+                      "type": "ellipse",
+                      "id": "kzxxa",
+                      "name": "Binding Hole 3",
+                      "width": 10,
+                      "height": 10,
+                      "fill": "$line"
+                    },
+                    {
+                      "type": "ellipse",
+                      "id": "gd4Dl",
+                      "name": "Binding Hole 4",
+                      "width": 10,
+                      "height": 10,
+                      "fill": "$line"
+                    },
+                    {
+                      "type": "ellipse",
+                      "id": "o6gdqE",
+                      "name": "Binding Hole 5",
+                      "width": 10,
+                      "height": 10,
+                      "fill": "$line"
+                    },
+                    {
+                      "type": "ellipse",
+                      "id": "FzapI",
+                      "name": "Binding Hole 6",
+                      "width": 10,
+                      "height": 10,
+                      "fill": "$line"
+                    },
+                    {
+                      "type": "ellipse",
+                      "id": "yj6J8",
+                      "name": "Binding Hole 7",
+                      "width": 10,
+                      "height": 10,
+                      "fill": "$line"
+                    },
+                    {
+                      "type": "ellipse",
+                      "id": "ffskb",
+                      "name": "Binding Hole 8",
+                      "width": 10,
+                      "height": 10,
+                      "fill": "$line"
+                    },
+                    {
+                      "type": "ellipse",
+                      "id": "B5bWk0",
+                      "name": "Binding Hole 9",
+                      "width": 10,
+                      "height": 10,
+                      "fill": "$line"
+                    },
+                    {
+                      "type": "ellipse",
+                      "id": "zbNUp",
+                      "name": "Binding Hole 10",
+                      "width": 10,
+                      "height": 10,
+                      "fill": "$line"
+                    },
+                    {
+                      "type": "ellipse",
+                      "id": "X4c3e",
+                      "name": "Binding Hole 11",
+                      "width": 10,
+                      "height": 10,
+                      "fill": "$line"
+                    },
+                    {
+                      "type": "ellipse",
+                      "id": "YUUca",
+                      "name": "Binding Hole 12",
+                      "width": 10,
+                      "height": 10,
+                      "fill": "$line"
+                    }
+                  ]
+                },
+                {
+                  "type": "text",
+                  "id": "W7UzrC",
+                  "name": "Intro Skip",
+                  "fill": "$ink-muted",
+                  "fontFamily": "$font-sans",
+                  "fontSize": 14,
+                  "fontWeight": "normal",
+                  "content": "略過"
+                }
+              ]
+            },
+            {
+              "type": "frame",
+              "id": "G9odr1",
+              "name": "Intro Body",
+              "width": "fill_container",
+              "height": "fill_container",
+              "gap": 88,
+              "padding": [
+                8,
+                64,
+                72,
+                160
+              ],
+              "alignItems": "center",
+              "children": [
+                {
+                  "type": "frame",
+                  "id": "Z74xh",
+                  "name": "Intro Vertical",
+                  "gap": 20,
+                  "children": [
+                    {
+                      "type": "text",
+                      "id": "zCoAy",
+                      "name": "Intro Brand",
+                      "fill": "$ink",
+                      "fontFamily": "$font-display",
+                      "fontSize": 96,
+                      "fontWeight": "700",
+                      "lineHeight": 1.1,
+                      "content": "花\n漾\n生\n活"
+                    },
+                    {
+                      "type": "text",
+                      "id": "d7Lkl",
+                      "name": "Intro Month",
+                      "fill": "$rouge",
+                      "fontFamily": "$font-display",
+                      "fontSize": 22,
+                      "fontWeight": "normal",
+                      "lineHeight": 1.1,
+                      "content": "十\n二\n月\n號"
+                    }
+                  ]
+                },
+                {
+                  "type": "rectangle",
+                  "id": "e6srQ9",
+                  "name": "Intro Photo",
+                  "width": 440,
+                  "height": 620,
+                  "fill": {
+                    "type": "image",
+                    "enabled": true,
+                    "url": "generated-8.png",
+                    "mode": "cover"
+                  },
+                  "cornerRadius": 2
+                },
+                {
+                  "type": "frame",
+                  "id": "AV5EH",
+                  "name": "Intro Text",
+                  "width": 400,
+                  "layout": "vertical",
+                  "gap": 22,
+                  "children": [
+                    {
+                      "type": "text",
+                      "id": "GQuqk",
+                      "name": "Intro Heading",
+                      "fill": "$ink",
+                      "fontFamily": "$font-display",
+                      "fontSize": 40,
+                      "fontWeight": "700",
+                      "lineHeight": 1.3,
+                      "content": "台北的小花店，\n每天清晨進花"
+                    },
+                    {
+                      "type": "text",
+                      "id": "kQN7M",
+                      "name": "Intro Body Text",
+                      "width": "fill_container",
+                      "fill": "$ink-soft",
+                      "fontFamily": "$font-sans",
+                      "fontSize": 16,
+                      "fontWeight": "normal",
+                      "lineHeight": 1.8,
+                      "content": "每一束都由花藝師手工包紮，附一張保鮮卡。台北市區可當日配送，滿 NT$ 500 免運。",
+                      "textGrowth": "fixed-width"
+                    },
+                    {
+                      "type": "frame",
+                      "id": "ok96r",
+                      "name": "Intro Actions",
+                      "gap": 20,
+                      "padding": [
+                        10,
+                        0,
+                        0,
+                        0
+                      ],
+                      "alignItems": "center",
+                      "children": [
+                        {
+                          "id": "l5yRp",
+                          "type": "ref",
+                          "ref": "bBqoV",
+                          "variant": {
+                            "kind": "primary"
+                          },
+                          "name": "Intro CTA",
+                          "descendants": {
+                            "scMDQ": {
+                              "content": "進入花店"
+                            }
+                          }
+                        },
+                        {
+                          "type": "text",
+                          "id": "vVsIJ",
+                          "name": "Intro Note",
+                          "fill": "$ink-muted",
+                          "fontFamily": "$font-sans",
+                          "fontSize": 13,
+                          "fontWeight": "normal",
+                          "content": "這個畫面只會出現一次"
+                        }
+                      ]
+                    }
+                  ]
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "type": "frame",
+          "id": "t71at",
+          "x": 3205,
+          "y": 4579,
+          "name": "手機 Splash 載入 Mobile",
+          "width": 375,
+          "height": 812,
+          "fill": "$paper",
+          "gap": 28,
+          "padding": [
+            0,
+            0,
+            0,
+            56
+          ],
+          "alignItems": "center",
+          "clip": true,
+          "children": [
+            {
+              "type": "text",
+              "id": "k8N4M4",
+              "name": "Splash Brand",
+              "fill": "$ink",
+              "fontFamily": "$font-display",
+              "fontSize": 52,
+              "fontWeight": "700",
+              "lineHeight": 1.1,
+              "content": "花\n漾\n生\n活"
+            },
+            {
+              "type": "frame",
+              "id": "y6Ulf",
+              "name": "Splash Stem",
+              "width": 2,
+              "height": 300,
+              "fill": "$line",
+              "layout": "vertical",
+              "children": [
+                {
+                  "type": "rectangle",
+                  "id": "aliGD",
+                  "name": "Stem Progress",
+                  "width": 2,
+                  "height": 126,
+                  "fill": "$rouge"
+                }
+              ]
+            },
+            {
+              "type": "text",
+              "id": "ugBzG",
+              "name": "Splash Caption",
+              "fill": "$ink-muted",
+              "fontFamily": "$font-display",
+              "fontSize": 15,
+              "fontWeight": "normal",
+              "lineHeight": 1.1,
+              "content": "正\n在\n整\n理\n今\n天\n的\n花"
+            }
+          ]
+        },
+        {
+          "type": "frame",
+          "id": "kM2Wq",
+          "x": 3680,
+          "y": 4579,
+          "name": "手機 首次進站 開場 Mobile",
+          "width": 375,
+          "height": 812,
+          "fill": "$paper",
+          "layout": "vertical",
+          "clip": true,
+          "children": [
+            {
+              "type": "frame",
+              "id": "H4CgkE",
+              "name": "Intro Top Bar",
+              "width": "fill_container",
+              "padding": 20,
+              "justifyContent": "space_between",
+              "alignItems": "center",
+              "children": [
+                {
+                  "type": "frame",
+                  "id": "CSTei",
+                  "name": "Binding Holes",
+                  "gap": 16,
+                  "children": [
+                    {
+                      "type": "ellipse",
+                      "id": "Mun5X",
+                      "name": "Binding Hole 1",
+                      "width": 8,
+                      "height": 8,
+                      "fill": "$line"
+                    },
+                    {
+                      "type": "ellipse",
+                      "id": "vrCkM",
+                      "name": "Binding Hole 2",
+                      "width": 8,
+                      "height": 8,
+                      "fill": "$line"
+                    },
+                    {
+                      "type": "ellipse",
+                      "id": "J0dhWX",
+                      "name": "Binding Hole 3",
+                      "width": 8,
+                      "height": 8,
+                      "fill": "$line"
+                    },
+                    {
+                      "type": "ellipse",
+                      "id": "oOJks",
+                      "name": "Binding Hole 4",
+                      "width": 8,
+                      "height": 8,
+                      "fill": "$line"
+                    },
+                    {
+                      "type": "ellipse",
+                      "id": "I2us3",
+                      "name": "Binding Hole 5",
+                      "width": 8,
+                      "height": 8,
+                      "fill": "$line"
+                    },
+                    {
+                      "type": "ellipse",
+                      "id": "LVUpG",
+                      "name": "Binding Hole 6",
+                      "width": 8,
+                      "height": 8,
+                      "fill": "$line"
+                    },
+                    {
+                      "type": "ellipse",
+                      "id": "IKYMF",
+                      "name": "Binding Hole 7",
+                      "width": 8,
+                      "height": 8,
+                      "fill": "$line"
+                    }
+                  ]
+                },
+                {
+                  "type": "text",
+                  "id": "oa0sH",
+                  "name": "Intro Skip",
+                  "fill": "$ink-muted",
+                  "fontFamily": "$font-sans",
+                  "fontSize": 14,
+                  "fontWeight": "normal",
+                  "content": "略過"
+                }
+              ]
+            },
+            {
+              "type": "frame",
+              "id": "hSRdJ",
+              "name": "Intro Body",
+              "width": "fill_container",
+              "height": "fill_container",
+              "layout": "vertical",
+              "gap": 22,
+              "padding": [
+                4,
+                20,
+                32,
+                20
+              ],
+              "children": [
+                {
+                  "type": "frame",
+                  "id": "r0PfW",
+                  "name": "Intro Visual",
+                  "width": "fill_container",
+                  "gap": 18,
+                  "children": [
+                    {
+                      "type": "frame",
+                      "id": "xhppS",
+                      "name": "Intro Vertical",
+                      "layout": "vertical",
+                      "gap": 14,
+                      "children": [
+                        {
+                          "type": "text",
+                          "id": "mPTqj",
+                          "name": "Intro Brand",
+                          "fill": "$ink",
+                          "fontFamily": "$font-display",
+                          "fontSize": 44,
+                          "fontWeight": "700",
+                          "lineHeight": 1.1,
+                          "content": "花\n漾\n生\n活"
+                        },
+                        {
+                          "type": "text",
+                          "id": "nklfj",
+                          "name": "Intro Month",
+                          "fill": "$rouge",
+                          "fontFamily": "$font-display",
+                          "fontSize": 15,
+                          "fontWeight": "normal",
+                          "lineHeight": 1.1,
+                          "content": "十\n二\n月\n號"
+                        }
+                      ]
+                    },
+                    {
+                      "type": "rectangle",
+                      "id": "P9jy6R",
+                      "name": "Intro Photo",
+                      "width": "fill_container",
+                      "height": 360,
+                      "fill": {
+                        "type": "image",
+                        "enabled": true,
+                        "url": "generated-8.png",
+                        "mode": "cover"
+                      },
+                      "cornerRadius": 2
+                    }
+                  ]
+                },
+                {
+                  "type": "text",
+                  "id": "jlxpI",
+                  "name": "Intro Heading",
+                  "fill": "$ink",
+                  "fontFamily": "$font-display",
+                  "fontSize": 28,
+                  "fontWeight": "700",
+                  "lineHeight": 1.3,
+                  "content": "台北的小花店，\n每天清晨進花"
+                },
+                {
+                  "type": "text",
+                  "id": "fKn3N",
+                  "name": "Intro Body Text",
+                  "width": "fill_container",
+                  "fill": "$ink-soft",
+                  "fontFamily": "$font-sans",
+                  "fontSize": 15,
+                  "fontWeight": "normal",
+                  "lineHeight": 1.75,
+                  "content": "每一束都由花藝師手工包紮，附一張保鮮卡。台北市區可當日配送，滿 NT$ 500 免運。",
+                  "textGrowth": "fixed-width"
+                },
+                {
+                  "type": "frame",
+                  "id": "HtCCN",
+                  "name": "Intro Actions",
+                  "width": "fill_container",
+                  "layout": "vertical",
+                  "gap": 12,
+                  "alignItems": "center",
+                  "children": [
+                    {
+                      "id": "aBSfH",
+                      "type": "ref",
+                      "ref": "bBqoV",
+                      "variant": {
+                        "kind": "primary"
+                      },
+                      "name": "Intro CTA",
+                      "width": "fill_container",
+                      "descendants": {
+                        "scMDQ": {
+                          "content": "進入花店"
+                        }
+                      }
+                    },
+                    {
+                      "type": "text",
+                      "id": "Fsvd5",
+                      "name": "Intro Note",
+                      "fill": "$ink-muted",
+                      "fontFamily": "$font-sans",
+                      "fontSize": 13,
+                      "fontWeight": "normal",
+                      "content": "這個畫面只會出現一次"
+                    }
+                  ]
+                }
+              ]
+            }
+          ]
         }
       ]
     }

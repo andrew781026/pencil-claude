@@ -65,11 +65,11 @@ async function createOrderViaApi(request, token, productId, quantity = 1) {
 }
 
 /** 全頁截圖並附到報告；檔名帶序號，方便依步驟閱讀 */
-async function shot(page, testInfo, name) {
+async function shot(page, testInfo, name, { fullPage = true } = {}) {
   testInfo._shotNo = (testInfo._shotNo || 0) + 1;
   const file = testInfo.outputPath(`${String(testInfo._shotNo).padStart(2, '0')}-${name}.png`);
   // 全頁截圖時 sticky 頁首會被印在頁面中段，截圖當下改為 static
-  await page.screenshot({ path: file, fullPage: true, animations: 'disabled', style: 'header.sticky { position: static !important; }' });
+  await page.screenshot({ path: file, fullPage, animations: 'disabled', style: 'header.sticky { position: static !important; }' });
   await testInfo.attach(name, { path: file, contentType: 'image/png' });
 }
 

@@ -190,6 +190,8 @@ CREATE TABLE IF NOT EXISTS your_table (
 - 圓角：圖片 2px、按鈕與輸入框 `rounded-md`、彈窗 10px；卡片不加陰影
 - 後台沿用舊色票（rose／cream／sage…），**不要在後台頁面使用前台 token**；修改前後台共用檔（`head.ejs`、`notification.*`、`api.js`、`auth.js`）時要一併檢查後台
 - 設計稿在 `design/storefront.pen`（以 Pencil 開啟），改版前先改稿
+- **z-index 層級**：頁首 `z-50`、刪除確認 modal `z-[60]`、Splash `z-[90]`、首次進站開場 `z-[95]`、Toast `z-[100]`
+- **localStorage key**：`flower_token`、`flower_user`、`flower_session_id`、`flower_intro_seen`（開場已看過）
 
 ## Git 分支與 PR 流程
 
