@@ -1,4 +1,4 @@
-<div id="app" class="max-w-[1440px] mx-auto px-5 md:px-16 pb-16 md:pb-24">
+<div id="app" v-cloak class="max-w-[1440px] mx-auto px-5 md:px-16 pb-16 md:pb-24">
   <div class="flex flex-col md:flex-row md:items-end md:justify-between gap-1.5 pt-6 md:pt-12 pb-4 md:pb-8">
     <h1 class="font-display font-bold text-[32px] md:text-[44px] leading-tight">我的訂單</h1>
     <p v-if="!loading && orders.length" class="text-[13px] md:text-sm text-ink-muted">共 {{ orders.length }} 筆，最新的在最上面</p>
