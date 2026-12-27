@@ -1,0 +1,77 @@
+@import "tailwindcss";
+
+@theme {
+  /* 後台沿用之舊色 */
+  --color-rose-primary: #C4727F;
+  --color-rose-dark: #A85B67;
+  --color-rose-light: #E8A5AE;
+  --color-apricot: #D4956A;
+  --color-sage: #7EA584;
+  --color-cream: #FBF8F4;
+  --color-blush: #FFF1EC;
+  --color-rose-bg: #FDEAE4;
+  --color-text-primary: #2C2A28;
+  --color-text-secondary: #6B6560;
+  --color-text-muted: #9A948E;
+
+  /* 前台「直排花曆」 */
+  --color-paper: #F4F5F0;
+  --color-ink: #1F2B3A;
+  --color-ink-soft: #4A5563;
+  --color-ink-muted: #7C8590;
+  --color-rouge: #B23A55;
+  --color-rouge-dark: #962D46;
+  --color-pine: #3F6B5A;
+  --color-turmeric: #B7791F;
+  --color-line: #D8DBD2;
+  --color-footnote: #C9CED6;
+
+  --font-display: 'LXGW WenKai TC', 'Noto Serif TC', serif;
+  --font-sans: 'Noto Sans TC', sans-serif;
+}
+
+/* 放在 base 層，讓前台 body 上的 utility（bg-paper 等）得以覆蓋；後台仍用此預設 */
+@layer base {
+  body {
+    font-family: 'Noto Sans TC', sans-serif;
+    background-color: var(--color-cream);
+    color: var(--color-text-primary);
+  }
+}
+
+/* 中文直排 */
+@utility vertical {
+  writing-mode: vertical-rl;
+  text-orientation: upright;
+}
+
+.storefront :focus-visible {
+  outline: 2px solid var(--color-rouge);
+  outline-offset: 2px;
+}
+
+/* 首頁直排標題：逐字由上而下浮現（唯一一處自動動效） */
+@keyframes ink-in {
+  from { opacity: 0; transform: translateY(-0.25em); }
+  to { opacity: 1; transform: none; }
+}
+
+.ink-in > span {
+  display: inline-block;
+  opacity: 0;
+  animation: ink-in 0.7s cubic-bezier(0.2, 0.7, 0.2, 1) forwards;
+}
+.ink-in > span:nth-child(1) { animation-delay: 0.1s; }
+.ink-in > span:nth-child(2) { animation-delay: 0.3s; }
+.ink-in > span:nth-child(3) { animation-delay: 0.5s; }
+.ink-in > span:nth-child(4) { animation-delay: 0.7s; }
+
+@media (prefers-reduced-motion: reduce) {
+  .ink-in > span {
+    animation: none;
+    opacity: 1;
+  }
+  .storefront * {
+    transition-duration: 0s !important;
+  }
+}

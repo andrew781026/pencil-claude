@@ -1,0 +1,43 @@
+<header class="sticky top-0 z-50 bg-paper/95 backdrop-blur border-b border-line">
+  <div class="relative max-w-[1440px] mx-auto flex items-center justify-between gap-6 px-5 md:px-16 h-14 md:h-[72px]">
+    <a href="/" class="font-display font-bold text-xl md:text-[26px] tracking-[0.08em] text-ink">花漾生活</a>
+
+    <div
+      id="site-menu"
+      class="hidden absolute left-0 right-0 top-full flex-col gap-5 bg-paper border-b border-line px-5 py-5
+             md:static md:flex md:flex-1 md:flex-row md:items-center md:justify-between md:gap-0 md:border-0 md:p-0 md:bg-transparent"
+    >
+      <nav class="flex flex-col gap-4 text-[15px] text-ink md:flex-row md:items-center md:gap-9 md:mx-auto">
+        <a href="/#products" class="hover:text-rouge transition-colors">所有花藝</a>
+        <a href="/cart" class="hidden md:inline-flex items-center gap-1.5 hover:text-rouge transition-colors">
+          購物車
+          <span
+            id="cart-badge"
+            data-cart-badge
+            class="min-w-5 h-5 px-1 rounded-full bg-rouge text-white text-[11px] font-bold items-center justify-center"
+            style="display: none;"
+          ></span>
+        </a>
+        <a id="orders-link" href="/orders" class="hover:text-rouge transition-colors" style="display: none;">我的訂單</a>
+      </nav>
+
+      <div id="auth-nav" class="flex items-center gap-5 text-sm">
+        <a href="/login" class="bg-ink text-white px-[18px] py-2 rounded-md font-medium hover:bg-rouge transition-colors">登入</a>
+      </div>
+    </div>
+
+    <div class="flex items-center gap-4 md:hidden">
+      <a href="/cart" class="relative text-ink" aria-label="購物車">
+        <svg xmlns="http://www.w3.org/2000/svg" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 2 3 6v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6l-3-4Z"/><path d="M3 6h18"/><path d="M16 10a4 4 0 0 1-8 0"/></svg>
+        <span
+          data-cart-badge
+          class="absolute -top-1.5 -right-2 min-w-4 h-4 px-1 rounded-full bg-rouge text-white text-[10px] font-bold items-center justify-center"
+          style="display: none;"
+        ></span>
+      </a>
+      <button id="menu-toggle" type="button" class="text-ink" aria-controls="site-menu" aria-expanded="false" aria-label="開啟選單">
+        <svg xmlns="http://www.w3.org/2000/svg" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg>
+      </button>
+    </div>
+  </div>
+</header>

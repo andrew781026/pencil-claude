@@ -1,0 +1,41 @@
+<div id="app" class="max-w-[1440px] mx-auto px-5 md:px-16 pb-16 md:pb-24">
+  <div class="flex flex-col md:flex-row md:items-end md:justify-between gap-1.5 pt-6 md:pt-12 pb-4 md:pb-8">
+    <h1 class="font-display font-bold text-[32px] md:text-[44px] leading-tight">我的訂單</h1>
+    <p v-if="!loading && orders.length" class="text-[13px] md:text-sm text-ink-muted">共 {{ orders.length }} 筆，最新的在最上面</p>
+  </div>
+
+  <div v-if="loading" class="flex justify-center py-20" role="status" aria-label="載入中">
+    <div class="w-7 h-7 border-2 border-ink border-t-transparent rounded-full animate-spin"></div>
+  </div>
+
+  <div v-else-if="orders.length === 0" class="py-10 max-w-md">
+    <h2 class="font-display font-bold text-2xl mb-3">還沒有訂單</h2>
+    <p class="text-ink-soft mb-6">下單後，訂單與付款狀態會列在這裡。</p>
+    <a href="/#products" class="inline-block bg-ink text-white px-6 py-3 rounded-md text-[15px] font-medium hover:bg-rouge transition-colors">看所有花藝</a>
+  </div>
+
+  <div v-else>
+    <div class="hidden md:flex gap-6 pb-3 text-[13px] text-ink-muted">
+      <span class="w-[220px]">訂單編號</span>
+      <span class="flex-1">下單時間</span>
+      <span class="w-[160px]">金額</span>
+      <span class="w-[140px]">狀態</span>
+      <span class="w-[80px]"></span>
+    </div>
+    <ul class="border-b border-line">
+      <li v-for="order in orders" :key="order.id" class="border-t border-line">
+        <a :href="'/orders/' + order.id" class="group flex flex-wrap md:flex-nowrap items-center gap-x-6 gap-y-2 py-4 md:py-5">
+          <span class="w-auto md:w-[220px] text-sm font-medium order-1">{{ order.order_no }}</span>
+          <span class="flex-1 min-w-[55%] md:min-w-0 text-[13px] md:text-sm text-ink-muted md:text-ink-soft order-3 md:order-2">{{ formatDate(order.created_at) }} 下單</span>
+          <span class="ml-auto md:ml-0 md:w-[160px] text-[15px] font-bold tabular-nums order-4 md:order-3">NT$ {{ order.total_amount.toLocaleString() }}</span>
+          <span class="ml-auto md:ml-0 md:w-[140px] order-2 md:order-4">
+            <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded border text-[13px] font-medium" :class="(statusMap[order.status] || {}).cls || 'border-ink-muted text-ink-muted'">
+              <span class="w-1.5 h-1.5 rounded-full bg-current" aria-hidden="true"></span>{{ (statusMap[order.status] || {}).label || order.status }}
+            </span>
+          </span>
+          <span class="hidden md:block w-[80px] text-right text-sm underline underline-offset-4 group-hover:text-rouge order-5">查看</span>
+        </a>
+      </li>
+    </ul>
+  </div>
+</div>

@@ -1,0 +1,43 @@
+# 更新日誌
+
+所有重大變更皆記錄於此文件。格式參考 [Keep a Changelog](https://keepachangelog.com/)。
+
+## [Unreleased]
+
+### Added
+- 綠界 ECPay AIO 金流串接：結帳後導向綠界付款頁面完成真實付款流程
+- 新增 `src/utils/ecpay.js` 工具模組：CheckMacValue 簽章產生/驗證、ECPay 專用 URL 編碼、QueryTradeInfo API 查詢
+- 新增 `GET /ecpay/payment/:orderId` 頁面路由：產生自動送出的 ECPay 付款表單
+- 新增 `POST /api/orders/:id/check-payment` API：透過 QueryTradeInfo API 主動查詢付款狀態（取代本地端無法接收的 Server Notify）
+- 訂單新增 `merchant_trade_no` 欄位：對應綠界 MerchantTradeNo，由 order_no 去除連字號產生
+
+- 前台設計稿 `design/storefront.pen`（Pencil）：桌機 11 幅、手機 7 幅與共用元件
+- 前台專用頁尾 `views/partials/front-footer.ejs`、結帳步驟 `views/partials/checkout-steps.ejs`
+- 首頁、品牌、登入、404 用圖 `public/images/*.jpg`
+- 8 款商品照片 `public/images/products/*.jpg`（取自設計稿，同一背景與光線）；種子資料 `image_url` 改指向此處，原本的 Unsplash 外連不再使用
+- `CartBadge`（header-init.js）：桌機與手機兩個購物車徽章共用，加入或移除後向 `/api/cart` 重新取數
+
+### Changed
+- 前台全面改版為「直排花曆」風格：宣紙灰底（paper）、靛墨（ink）、胭脂（rouge）單一強調色，標題用霞鶩文楷 TC、內文用 Noto Sans TC；中文直排標題見於首頁、品牌、登入、購物車空狀態與 404
+- 前台各頁（首頁、商品詳情、購物車、結帳、登入／註冊、我的訂單、訂單詳情、404）重寫版面，支援手機寬度；手機版頁首改為購物車圖示加選單
+- 訂單狀態標籤、付款結果橫幅、Toast 改用新色；訂單時間顯示至分鐘（將 SQLite UTC 時間轉為當地時間）
+- `public/css/input.css`：body 預設樣式移入 `@layer base`，前台 utility 才能覆蓋；保留舊色票供後台使用
+- 結帳頁面（checkout.js）：送出訂單後導向綠界付款頁面，不再直接跳轉訂單詳情
+- 訂單詳情頁面（order-detail.ejs / order-detail.js）：原「付款成功/失敗」模擬按鈕改為「查詢付款狀態」與「前往付款」按鈕；從綠界導回時自動觸發付款狀態查詢
+
+## [1.0.0] - 2026-04-12
+
+### 新增
+- 使用者註冊、登入、個人資料 API
+- 商品列表與詳情 API（公開）
+- 購物車 CRUD API（雙模式認證：JWT / X-Session-Id）
+- 訂單建立、查詢、模擬付款 API
+- 後台商品管理 API（CRUD）
+- 後台訂單查詢 API（含狀態篩選）
+- EJS 前台頁面（首頁、商品詳情、購物車、結帳、訂單）
+- EJS 後台頁面（商品管理、訂單管理）
+- SQLite 資料庫自動初始化與種子資料
+- Vitest 測試套件（6 個測試檔案，循序執行）
+- Swagger/OpenAPI 文件生成
+- Tailwind CSS 樣式系統
+- 專案文件結構建立

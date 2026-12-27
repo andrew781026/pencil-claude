@@ -1,0 +1,16 @@
+<%
+  var current = typeof step !== 'undefined' ? step : 1;
+  var stepLabels = ['購物車', '收件資料', '付款'];
+%>
+<ol class="flex items-center gap-2 md:gap-8 text-xs md:text-sm" aria-label="結帳步驟">
+  <% stepLabels.forEach(function (label, i) { var n = i + 1; var done = n < current; var on = n === current; %>
+  <li class="flex items-center gap-2 md:gap-2.5" <%- on ? 'aria-current="step"' : '' %>>
+    <span class="w-[22px] h-[22px] md:w-[26px] md:h-[26px] rounded-full flex items-center justify-center text-[11px] md:text-xs font-bold
+      <%= done ? 'bg-pine text-white' : on ? 'bg-ink text-white' : 'border border-ink-muted text-ink-muted' %>">
+      <%= done ? '✓' : n %>
+    </span>
+    <span class="<%= done ? 'text-pine' : on ? 'text-ink font-medium' : 'text-ink-muted' %>"><%= label %></span>
+    <% if (n < stepLabels.length) { %><span class="w-3.5 h-px bg-line md:hidden" aria-hidden="true"></span><% } %>
+  </li>
+  <% }); %>
+</ol>
