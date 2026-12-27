@@ -27,6 +27,7 @@
 │   │   ├── sessionMiddleware.js    # 提取 X-Session-Id header → 設定 req.sessionId（訪客購物車用）
 │   │   └── errorHandler.js         # 全域錯誤處理：安全訊息對照表，500 一律回「伺服器內部錯誤」
 │   ├── utils/
+│   │   ├── cartMerge.js            # 登入／註冊時把訪客購物車（session_id）併入會員購物車（transaction）
 │   │   ├── ecpay.js                # 綠界 ECPay 工具：CheckMacValue 簽章、URL 編碼、AIO 表單產生、QueryTradeInfo 查詢
 │   │   └── shipping.js             # 運費規則（唯一來源）：FREE_SHIPPING_THRESHOLD、SHIPPING_FEE、calcShippingFee()
 │   └── routes/
@@ -101,6 +102,7 @@
     ├── orders.test.js              # 訂單 API 測試
     ├── adminProducts.test.js       # 後台商品 API 測試
     ├── adminOrders.test.js         # 後台訂單 API 測試
+    ├── cartMerge.test.js           # 登入／註冊時合併訪客購物車
     └── shipping.test.js            # 運費計算、訂單金額、綠界 TotalAmount／ItemName
 │
 └── e2e/
@@ -317,6 +319,7 @@ server.js
   2. 若無 Bearer token，檢查 `req.sessionId`（由 sessionMiddleware 從 `X-Session-Id` header 提取）
   3. 若兩者皆無 → 401「請提供有效的登入 Token 或 X-Session-Id」
 - **注意**：Session ID 無任何伺服器端驗證或持久化，純粹作為訪客識別用
+- **合併**：前端每個請求都帶 `X-Session-Id`（登入後也帶）。`POST /api/auth/login`、`/register` 成功時呼叫 `mergeGuestCart(req.sessionId, userId)`，把訪客品項併入會員購物車
 
 ### Session Middleware
 
