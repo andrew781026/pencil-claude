@@ -14,13 +14,13 @@
 
 | 項目 | PR | 狀態 |
 |------|----|------|
-| 綠界付款結果通知 `POST /ecpay/notify`（ReturnURL） | [#11](https://github.com/andrew781026/pencil-claude/pull/11) | CI 通過後等審核合併 |
+| — | — | 目前沒有待審核的 PR |
 
 ---
 
 ## 待辦
 
-### 1. 部署前：確認綠界付款通知收得到（待 PR #11 合併）
+### 1. 部署前：確認綠界付款通知收得到
 
 - `BASE_URL` 設為 `https://<網域>`、443 port、主機不在 CDN 後方。
 - 正式環境改用專屬的 `ECPAY_MERCHANT_ID`／`ECPAY_HASH_KEY`／`ECPAY_HASH_IV`，並設 `ECPAY_ENV=production`。
@@ -47,6 +47,7 @@
 
 | 日期 | 項目 | PR |
 |------|------|----|
+| 2026-12-27 | 綠界付款結果通知 `POST /ecpay/notify`（ReturnURL），訂單記錄綠界交易編號與付款時間 | [#11](https://github.com/andrew781026/pencil-claude/pull/11) |
 | 2026-12-27 | 鎖定 Vue CDN 版本 3.5.48 並加上 SRI | [#10](https://github.com/andrew781026/pencil-claude/pull/10) |
 | 2026-12-27 | 新增待辦清單 `docs/TODO.md` | [#9](https://github.com/andrew781026/pencil-claude/pull/9) |
 | 2026-12-27 | 登入或註冊時合併訪客購物車（訪客結帳流程恢復正常） | [#8](https://github.com/andrew781026/pencil-claude/pull/8) |
