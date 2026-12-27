@@ -7,6 +7,7 @@
 ├── server.js                       # 伺服器啟動入口，監聽 PORT（預設 3001）
 ├── package.json                    # 專案設定與 npm scripts
 ├── vitest.config.js                # Vitest 測試設定（循序執行、檔案順序，只收 tests/**）
+├── .github/workflows/ci.yml        # GitHub Actions：PR／main 自動跑 API 測試與 E2E，上傳報告與錄影
 ├── playwright.config.js            # Playwright E2E 設定（desktop + mobile、錄影、截圖、獨立 DB 的 webServer）
 ├── swagger-config.js               # Swagger/OpenAPI 設定（OpenAPI 3.0.3）
 ├── generate-openapi.js             # 從 JSDoc 註解生成 openapi.json

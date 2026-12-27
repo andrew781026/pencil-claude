@@ -44,3 +44,6 @@ qa.md
 e2e/.tmp/
 e2e/results/
 e2e/report/
+
+# CI
+.ci/

@@ -205,7 +205,7 @@ CREATE TABLE IF NOT EXISTS your_table (
 | `chore/` | 設定、依賴、雜項 | `chore/bump-playwright` |
 
 - Commit 訊息採 Conventional Commits 風格：`<type>: <中文摘要>`，例如 `fix: 登入密碼錯誤時顯示錯誤提示`
-- 推上分支後以 `gh pr create` 開 PR，說明改了什麼、如何驗證；合併前 `npm test` 與 `npm run test:e2e` 應全過
+- 推上分支後以 `gh pr create` 開 PR，說明改了什麼、如何驗證；GitHub Actions（`.github/workflows/ci.yml`）會自動跑 API 與 E2E 測試，**CI 全綠才合併**
 - 合併後：`git checkout main && git pull`，刪除已合併的分支
 
 ## JSDoc / OpenAPI 格式說明

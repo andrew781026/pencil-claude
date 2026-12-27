@@ -1,0 +1,101 @@
+name: CI
+
+on:
+  pull_request:
+    branches: [main]
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+# 同一分支有新的 push 時，取消尚在執行的舊工作
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
+env:
+  NODE_VERSION: '22'
+
+jobs:
+  api-test:
+    name: API 測試（Vitest）
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    env:
+      JWT_SECRET: ci-test-secret
+      NODE_ENV: test
+      DB_PATH: ${{ github.workspace }}/.ci/api-test.sqlite
+    steps:
+      - uses: actions/checkout@v7
+
+      - uses: actions/setup-node@v7
+        with:
+          node-version: ${{ env.NODE_VERSION }}
+          cache: npm
+
+      - run: npm ci
+
+      - run: mkdir -p .ci
+
+      - name: 編譯 CSS（確認 Tailwind 可建置）
+        run: npm run css:build
+
+      - name: 執行 API 測試
+        run: npm test
+
+  e2e:
+    name: E2E 測試（Playwright）
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v7
+
+      - uses: actions/setup-node@v7
+        with:
+          node-version: ${{ env.NODE_VERSION }}
+          cache: npm
+
+      - run: npm ci
+
+      - name: 取得 Playwright 版本
+        id: pw
+        run: echo "version=$(node -p "require('@playwright/test/package.json').version")" >> "$GITHUB_OUTPUT"
+
+      - name: 快取 Playwright 瀏覽器
+        id: pw-cache
+        uses: actions/cache@v6
+        with:
+          path: ~/.cache/ms-playwright
+          key: playwright-${{ runner.os }}-${{ steps.pw.outputs.version }}
+
+      - name: 安裝 Chromium 與系統相依套件
+        if: steps.pw-cache.outputs.cache-hit != 'true'
+        run: npx playwright install --with-deps chromium
+
+      - name: 安裝系統相依套件（瀏覽器已快取）
+        if: steps.pw-cache.outputs.cache-hit == 'true'
+        run: npx playwright install-deps chromium
+
+      - name: 安裝中文字型（截圖用）
+        run: sudo apt-get install -y --no-install-recommends fonts-noto-cjk
+
+      - name: 執行 E2E 測試
+        run: npm run test:e2e
+
+      - name: 上傳 HTML 報告
+        if: ${{ !cancelled() }}
+        uses: actions/upload-artifact@v7
+        with:
+          name: e2e-report
+          path: e2e/report/
+          retention-days: 14
+
+      - name: 上傳錄影與截圖
+        if: ${{ !cancelled() }}
+        uses: actions/upload-artifact@v7
+        with:
+          name: e2e-results
+          path: e2e/results/
+          retention-days: 14
