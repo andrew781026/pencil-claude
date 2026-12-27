@@ -13,6 +13,13 @@ const app = express();
 
 // View engine
 app.set('view engine', 'ejs');
+
+// 運費規則供 EJS 文案使用（與 API 計算同一來源）
+const { FREE_SHIPPING_THRESHOLD, SHIPPING_FEE } = require('./src/utils/shipping');
+app.locals.shipping = {
+  threshold: FREE_SHIPPING_THRESHOLD.toLocaleString('en-US'),
+  fee: SHIPPING_FEE.toLocaleString('en-US')
+};
 app.set('views', path.join(__dirname, 'views'));
 
 // Static files

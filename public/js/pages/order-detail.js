@@ -1,4 +1,4 @@
-const { createApp, ref, onMounted } = Vue;
+const { createApp, ref, computed, onMounted } = Vue;
 
 createApp({
   setup() {
@@ -11,6 +11,12 @@ createApp({
     const order = ref(null);
     const loading = ref(true);
     const paying = ref(false);
+
+    // 舊訂單可能沒有 subtotal，以 total_amount − shipping_fee 推回
+    const orderSubtotal = computed(function () {
+      if (!order.value) return 0;
+      return order.value.subtotal ?? (order.value.total_amount - (order.value.shipping_fee || 0));
+    });
 
     const statusMap = {
       pending: { label: '待付款', cls: 'border-turmeric text-turmeric' },
@@ -67,6 +73,6 @@ createApp({
       }
     });
 
-    return { order, loading, paying, paymentResult, statusMap, paymentMessages, checkPayment, formatDate };
+    return { order, loading, paying, paymentResult, statusMap, paymentMessages, checkPayment, formatDate, orderSubtotal };
   }
 }).mount('#app');

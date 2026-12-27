@@ -75,6 +75,20 @@ function initializeDatabase() {
     // Column already exists, ignore
   }
 
+  // Migration: 運費單獨記錄；total_amount = subtotal + shipping_fee
+  try {
+    db.exec(`ALTER TABLE orders ADD COLUMN subtotal INTEGER`);
+  } catch (e) {
+    // Column already exists, ignore
+  }
+  try {
+    db.exec(`ALTER TABLE orders ADD COLUMN shipping_fee INTEGER NOT NULL DEFAULT 0`);
+  } catch (e) {
+    // Column already exists, ignore
+  }
+  // 舊訂單未收運費：小計即總額
+  db.exec(`UPDATE orders SET subtotal = total_amount WHERE subtotal IS NULL`);
+
   // Seed data
   seedAdminUser();
   seedProducts();

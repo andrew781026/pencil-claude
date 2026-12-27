@@ -32,6 +32,17 @@ async function loginInBrowser(page, { token, user }) {
   }, [token, JSON.stringify(user)]);
 }
 
+/** 以管理員建立測試商品（種子商品都 ≥ NT$500，測運費需要便宜商品） */
+async function createProductViaApi(request, { name, price, stock = 50 }) {
+  const admin = await loginViaApi(request, ADMIN);
+  const res = await request.post('/api/admin/products', {
+    headers: { Authorization: `Bearer ${admin.token}` },
+    data: { name, description: 'E2E 測試商品', price, stock, image_url: '/images/products/succulent.jpg' },
+  });
+  expect(res.ok(), await res.text()).toBeTruthy();
+  return (await res.json()).data;
+}
+
 async function getProducts(request) {
   const res = await request.get('/api/products?page=1&limit=20');
   return (await res.json()).data.products;
@@ -62,6 +73,14 @@ async function shot(page, testInfo, name) {
   await testInfo.attach(name, { path: file, contentType: 'image/png' });
 }
 
+/**
+ * 等 Vue 掛載完成（Vue 3 會在掛載容器加上 data-v-app）。
+ * in-DOM template 在掛載前就看得到，若太早操作，事件尚未綁定（例如表單會原生送出）。
+ */
+async function waitForVue(page) {
+  await page.waitForFunction(() => document.querySelector('#app')?.hasAttribute('data-v-app'));
+}
+
 function isMobile(testInfo) {
   return testInfo.project.name === 'mobile';
 }
@@ -83,6 +102,6 @@ function toast(page, text) {
 }
 
 module.exports = {
-  ADMIN, uniqueEmail, registerViaApi, loginViaApi, loginInBrowser, getProducts,
-  createOrderViaApi, shot, isMobile, openMenuIfMobile, cartBadge, toast,
+  ADMIN, uniqueEmail, registerViaApi, loginViaApi, loginInBrowser, getProducts, createProductViaApi,
+  createOrderViaApi, shot, waitForVue, isMobile, openMenuIfMobile, cartBadge, toast,
 };

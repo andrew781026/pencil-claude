@@ -1,9 +1,10 @@
 const { test, expect } = require('@playwright/test');
-const { shot, uniqueEmail, registerViaApi, openMenuIfMobile, toast } = require('./helpers');
+const { shot, uniqueEmail, registerViaApi, openMenuIfMobile, toast, waitForVue } = require('./helpers');
 
 test.describe('登入與註冊', () => {
   test('註冊表單驗證錯誤', async ({ page }, testInfo) => {
     await page.goto('/login');
+    await waitForVue(page);
     await page.getByRole('tab', { name: '註冊新帳號' }).click();
     await expect(page.getByRole('heading', { name: '建立帳號' })).toBeVisible();
     await page.getByRole('button', { name: '建立帳號' }).click();
@@ -23,6 +24,7 @@ test.describe('登入與註冊', () => {
 
   test('註冊成功後頁首切換為登入狀態，可登出', async ({ page }, testInfo) => {
     await page.goto('/login');
+    await waitForVue(page);
     await page.getByRole('tab', { name: '註冊新帳號' }).click();
     await page.locator('#register-name').fill('林小花');
     await page.locator('#register-email').fill(uniqueEmail());
@@ -46,6 +48,7 @@ test.describe('登入與註冊', () => {
   test('以既有帳號登入；密碼錯誤顯示提示', async ({ page, request }, testInfo) => {
     const user = await registerViaApi(request, '陳既有');
     await page.goto('/login');
+    await waitForVue(page);
     await expect(page.getByRole('heading', { name: '歡迎回來' })).toBeVisible();
 
     await page.locator('form').getByRole('button', { name: '登入' }).click();
@@ -57,6 +60,7 @@ test.describe('登入與註冊', () => {
     const reloaded = page.waitForEvent('load');
     await page.locator('form').getByRole('button', { name: '登入' }).click();
     await reloaded;
+    await waitForVue(page);
     // 目前 apiFetch 遇 401 會整頁導回 /login，錯誤 toast 來不及顯示（見下方 fixme 案例）
     await page.waitForLoadState('load');
     await expect(page).toHaveURL(/\/login/);
@@ -78,6 +82,7 @@ test.describe('登入與註冊', () => {
   test.fixme('密碼錯誤時顯示錯誤 toast', async ({ page, request }) => {
     const user = await registerViaApi(request, '提示測試');
     await page.goto('/login');
+    await waitForVue(page);
     await page.locator('#login-email').fill(user.email);
     await page.locator('#login-password').fill('wrong-password');
     await page.locator('form').getByRole('button', { name: '登入' }).click();

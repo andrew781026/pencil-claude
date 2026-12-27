@@ -4,6 +4,7 @@ const jwt = require('jsonwebtoken');
 const db = require('../database');
 
 const router = express.Router();
+const { FREE_SHIPPING_THRESHOLD, calcShippingFee } = require('../utils/shipping');
 
 // Dual-mode auth: try JWT first, fall back to session
 function dualAuth(req, res, next) {
@@ -96,6 +97,16 @@ function getOwnerCondition(req) {
  *                                 type: string
  *                     total:
  *                       type: integer
+ *                       description: 商品小計
+ *                     shipping_fee:
+ *                       type: integer
+ *                       description: 運費（滿 free_shipping_threshold 免運，否則 NT$150；空購物車為 0）
+ *                     grand_total:
+ *                       type: integer
+ *                       description: 應付總額（小計 + 運費）
+ *                     free_shipping_threshold:
+ *                       type: integer
+ *                       description: 免運門檻
  *                 error:
  *                   type: string
  *                   nullable: true
@@ -126,9 +137,16 @@ router.get('/', dualAuth, (req, res) => {
   }));
 
   const total = items.reduce((sum, item) => sum + item.product.price * item.quantity, 0);
+  const shippingFee = calcShippingFee(total);
 
   res.json({
-    data: { items, total },
+    data: {
+      items,
+      total, // 商品小計
+      shipping_fee: shippingFee,
+      grand_total: total + shippingFee,
+      free_shipping_threshold: FREE_SHIPPING_THRESHOLD
+    },
     error: null,
     message: '成功'
   });

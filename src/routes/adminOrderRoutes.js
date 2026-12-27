@@ -57,8 +57,15 @@ router.use(authMiddleware, adminMiddleware);
  *                             type: string
  *                           recipient_email:
  *                             type: string
+ *                           subtotal:
+ *                             type: integer
+ *                             description: 商品小計
+ *                           shipping_fee:
+ *                             type: integer
+ *                             description: 運費（滿 NT$500 免運，否則 NT$150）
  *                           total_amount:
  *                             type: integer
+ *                             description: 訂單總額（含運費）
  *                           status:
  *                             type: string
  *                           created_at:
@@ -153,8 +160,15 @@ router.get('/', (req, res) => {
  *                       type: string
  *                     recipient_address:
  *                       type: string
+ *                     subtotal:
+ *                       type: integer
+ *                       description: 商品小計
+ *                     shipping_fee:
+ *                       type: integer
+ *                       description: 運費（滿 NT$500 免運，否則 NT$150）
  *                     total_amount:
  *                       type: integer
+ *                       description: 訂單總額（含運費）
  *                     status:
  *                       type: string
  *                     created_at:

@@ -3,6 +3,7 @@ const { v4: uuidv4 } = require('uuid');
 const db = require('../database');
 const authMiddleware = require('../middleware/authMiddleware');
 const { queryTradeInfo, verifyCheckMacValue, ECPAY_CONFIG } = require('../utils/ecpay');
+const { calcShippingFee } = require('../utils/shipping');
 
 const router = express.Router();
 
@@ -53,8 +54,15 @@ function generateOrderNo() {
  *                       type: string
  *                     order_no:
  *                       type: string
+ *                     subtotal:
+ *                       type: integer
+ *                       description: 商品小計
+ *                     shipping_fee:
+ *                       type: integer
+ *                       description: 運費（滿 NT$500 免運，否則 NT$150）
  *                     total_amount:
  *                       type: integer
+ *                       description: 訂單總額（含運費）
  *                     status:
  *                       type: string
  *                     items:
@@ -127,10 +135,12 @@ router.post('/', (req, res) => {
     });
   }
 
-  // Calculate total
-  const totalAmount = cartItems.reduce(
+  // Calculate subtotal, shipping fee and total
+  const subtotal = cartItems.reduce(
     (sum, item) => sum + item.product_price * item.quantity, 0
   );
+  const shippingFee = calcShippingFee(subtotal);
+  const totalAmount = subtotal + shippingFee;
 
   const orderId = uuidv4();
   const orderNo = generateOrderNo();
@@ -139,9 +149,9 @@ router.post('/', (req, res) => {
   // Transaction: create order, order items, deduct stock, clear cart
   const createOrder = db.transaction(() => {
     db.prepare(
-      `INSERT INTO orders (id, order_no, user_id, recipient_name, recipient_email, recipient_address, total_amount, merchant_trade_no)
-       VALUES (?, ?, ?, ?, ?, ?, ?, ?)`
-    ).run(orderId, orderNo, userId, recipientName, recipientEmail, recipientAddress, totalAmount, merchantTradeNo);
+      `INSERT INTO orders (id, order_no, user_id, recipient_name, recipient_email, recipient_address, subtotal, shipping_fee, total_amount, merchant_trade_no)
+       VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`
+    ).run(orderId, orderNo, userId, recipientName, recipientEmail, recipientAddress, subtotal, shippingFee, totalAmount, merchantTradeNo);
 
     const insertItem = db.prepare(
       `INSERT INTO order_items (id, order_id, product_id, product_name, product_price, quantity)
@@ -169,6 +179,8 @@ router.post('/', (req, res) => {
     data: {
       id: order.id,
       order_no: order.order_no,
+      subtotal: order.subtotal,
+      shipping_fee: order.shipping_fee,
       total_amount: order.total_amount,
       status: order.status,
       items: orderItems,
@@ -207,8 +219,15 @@ router.post('/', (req, res) => {
  *                             type: string
  *                           order_no:
  *                             type: string
+ *                           subtotal:
+ *                             type: integer
+ *                             description: 商品小計
+ *                           shipping_fee:
+ *                             type: integer
+ *                             description: 運費（滿 NT$500 免運，否則 NT$150）
  *                           total_amount:
  *                             type: integer
+ *                             description: 訂單總額（含運費）
  *                           status:
  *                             type: string
  *                           created_at:
@@ -221,7 +240,7 @@ router.post('/', (req, res) => {
  */
 router.get('/', (req, res) => {
   const orders = db.prepare(
-    'SELECT id, order_no, total_amount, status, created_at FROM orders WHERE user_id = ? ORDER BY created_at DESC'
+    'SELECT id, order_no, subtotal, shipping_fee, total_amount, status, created_at FROM orders WHERE user_id = ? ORDER BY created_at DESC'
   ).all(req.user.userId);
 
   res.json({
@@ -266,8 +285,15 @@ router.get('/', (req, res) => {
  *                       type: string
  *                     recipient_address:
  *                       type: string
+ *                     subtotal:
+ *                       type: integer
+ *                       description: 商品小計
+ *                     shipping_fee:
+ *                       type: integer
+ *                       description: 運費（滿 NT$500 免運，否則 NT$150）
  *                     total_amount:
  *                       type: integer
+ *                       description: 訂單總額（含運費）
  *                     status:
  *                       type: string
  *                     created_at:
@@ -351,8 +377,15 @@ router.get('/:id', (req, res) => {
  *                       type: string
  *                     order_no:
  *                       type: string
+ *                     subtotal:
+ *                       type: integer
+ *                       description: 商品小計
+ *                     shipping_fee:
+ *                       type: integer
+ *                       description: 運費（滿 NT$500 免運，否則 NT$150）
  *                     total_amount:
  *                       type: integer
+ *                       description: 訂單總額（含運費）
  *                     status:
  *                       type: string
  *                     created_at:

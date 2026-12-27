@@ -30,6 +30,15 @@
 - 結帳頁面（checkout.js）：送出訂單後導向綠界付款頁面，不再直接跳轉訂單詳情
 - 訂單詳情頁面（order-detail.ejs / order-detail.js）：原「付款成功/失敗」模擬按鈕改為「查詢付款狀態」與「前往付款」按鈕；從綠界導回時自動觸發付款狀態查詢
 
+### Fixed
+- 運費未計入訂單金額：購物車與結帳頁顯示含 NT$150 運費，但訂單 `total_amount` 與綠界 `TotalAmount` 不含運費。現在後端依 `src/utils/shipping.js` 計算運費，`total_amount = subtotal + shipping_fee`
+
+### Changed（運費）
+- `orders` 新增 `subtotal`、`shipping_fee` 欄位（舊訂單回填 `subtotal = total_amount`、`shipping_fee = 0`）
+- `GET /api/cart` 新增 `shipping_fee`、`grand_total`、`free_shipping_threshold`；訂單 API 與後台訂單 API 回傳 `subtotal`、`shipping_fee`
+- 運費單獨列出：購物車、結帳、訂單詳情、後台訂單詳情分列小計／運費／總計；綠界 ItemName 多列「運費 x1」
+- 前端不再寫死 500／150：金額取自 API，文案取自 `app.locals.shipping`
+
 ## [1.0.0] - 2026-04-12
 
 ### 新增
