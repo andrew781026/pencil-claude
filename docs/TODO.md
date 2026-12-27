@@ -14,7 +14,7 @@
 
 | 項目 | PR | 狀態 |
 |------|----|------|
-| Toast 顏色改由主題（`data-theme`）控制，後台恢復舊色 | 待建立 | 等 CI 與審核 |
+| Toast 顏色改由主題（`data-theme`）控制，後台恢復舊色 | [#13](https://github.com/andrew781026/pencil-claude/pull/13) | 等 CI 與審核 |
 
 ---
 
