@@ -166,7 +166,7 @@ CREATE TABLE IF NOT EXISTS your_table (
 ### 新增前台頁面步驟
 
 1. 在 `src/routes/pageRoutes.js` 加路由，呼叫 `renderFront(res, '<page>', { title, pageScript: '<page>' })`（後台用 `renderAdmin`）
-2. 在 `views/pages/` 新增 EJS，最外層為 `<div id="app">`；需要傳給前端的值放 `data-*` 屬性
+2. 在 `views/pages/` 新增 EJS，最外層為 `<div id="app" v-cloak>`（**一定要加 `v-cloak`**，否則 Vue 掛載前會露出 `{{ }}`）；需要傳給前端的值放 `data-*` 屬性
 3. 在 `public/js/pages/` 新增同名腳本，以 `Vue.createApp(...).mount('#app')` 掛載；需登入的頁面開頭呼叫 `Auth.requireAuth()`
 4. API 一律用 `apiFetch()`，提示用 `Notification.show()`，影響購物車數量時呼叫 `CartBadge.refresh()`
 5. 補上 E2E 案例

@@ -39,6 +39,13 @@
   }
 }
 
+/* Vue 掛載前隱藏 in-DOM template，避免 {{ }} 與 v-if 各分支閃現。
+   刻意不放進 @layer 並加 !important，才能壓過 #app 上的 flex 等 utility。
+   Vue 掛載時會自動移除 v-cloak。 */
+[v-cloak] {
+  display: none !important;
+}
+
 /* 中文直排 */
 @utility vertical {
   writing-mode: vertical-rl;

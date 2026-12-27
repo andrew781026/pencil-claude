@@ -1,4 +1,4 @@
-<div id="app" data-order-id="<%= orderId %>" data-payment-result="<%= paymentResult %>" class="max-w-[1440px] mx-auto px-5 md:px-16 pt-5 md:pt-10 pb-16 md:pb-24">
+<div id="app" v-cloak data-order-id="<%= orderId %>" data-payment-result="<%= paymentResult %>" class="max-w-[1440px] mx-auto px-5 md:px-16 pt-5 md:pt-10 pb-16 md:pb-24">
   <div v-if="loading" class="flex justify-center py-20" role="status" aria-label="載入中">
     <div class="w-7 h-7 border-2 border-ink border-t-transparent rounded-full animate-spin"></div>
   </div>
