@@ -76,6 +76,7 @@ npm run openapi
 - **不可直接在 `main` commit／push**（GitHub 已開分支保護）。每次修改開新分支，推上後開 PR 送審，審核通過才合併。詳見 [DEVELOPMENT.md](./DEVELOPMENT.md#git-分支與-pr-流程)。
 - 每個 PR 由 GitHub Actions 自動跑 API 測試與 E2E 測試，錄影與截圖可在該次執行的 Artifacts 下載。
 - 功能開發先在 `docs/plans/` 寫計畫，完成後移至 `docs/plans/archive/`，並更新 `FEATURES.md`、`CHANGELOG.md`。
+- 還沒做或待決定的事記在 [TODO.md](./TODO.md)；完成後移到「已完成」並附上 PR 編號。
 
 ## 文件索引
 
@@ -86,5 +87,6 @@ npm run openapi
 | [FEATURES.md](./FEATURES.md) | 功能列表與完成狀態（含行為描述） |
 | [TESTING.md](./TESTING.md) | 測試規範與指南 |
 | [CHANGELOG.md](./CHANGELOG.md) | 更新日誌 |
+| [TODO.md](./TODO.md) | 待辦清單：待審核、待辦、待討論、已完成 |
 | [plans/](./plans/) | 開發計畫目錄 |
 | [plans/archive/](./plans/archive/) | 已完成計畫歸檔 |
