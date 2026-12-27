@@ -59,6 +59,8 @@
 │       ├── header.ejs              # 前台導覽列（手機版漢堡選單、兩個購物車徽章）
 │       ├── front-footer.ejs        # 前台頁尾（配送、付款說明）
 │       ├── checkout-steps.ejs      # 結帳三步驟指示（參數 step）
+│       ├── splash.ejs              # Splash 首屏載入（前台每頁；Vue 掛載後由 splash.js 移除）
+│       ├── intro.ejs               # 首次進站開場（僅首頁 showIntro；localStorage flower_intro_seen）
 │       ├── admin-header.ejs        # 後台導覽列
 │       ├── admin-sidebar.ejs       # 後台側邊欄
 │       ├── footer.ejs              # 後台頁尾
@@ -78,6 +80,8 @@
 │       ├── auth.js                 # 前端認證輔助（token 管理）
 │       ├── header-init.js          # 導覽列初始化：登入狀態、手機選單、CartBadge
 │       ├── notification.js         # Toast 通知（Notification.show）
+│       ├── splash.js               # Vue 掛載後淡出並移除 Splash（最多 8 秒保底）
+│       ├── intro.js                # 首次進站開場：關閉、記錄已看過、翻頁離場、焦點與 Esc
 │       └── pages/
 │           ├── index.js            # 首頁腳本
 │           ├── product-detail.js   # 商品詳情頁腳本
@@ -221,6 +225,9 @@ server.js
 | `CartBadge.set(n)` / `refresh()` | `header-init.js` | 更新桌機與手機兩個購物車徽章（`[data-cart-badge]`），數字為**品項數**而非件數 |
 
 - **樣式**：Tailwind CSS v4（CSS-first `@theme`）。前台使用「直排花曆」色票（`paper`、`ink`、`rouge`、`pine`、`turmeric`、`line`…）與 `font-display`（霞鶩文楷 TC）；後台沿用舊色票（rose／cream／sage…）。body 預設樣式放在 `@layer base`，前台 utility 才能覆蓋。
+- **Splash 與首次進站開場**（僅前台）：
+  - `splash.ejs` 為伺服器直出的固定覆蓋層（z-90），延遲 300ms 才淡入，快速載入時看不到；`splash.js` 偵測 `#app[data-v-app]` 後淡出移除，Vue 載入失敗時 8 秒後也會移除
+  - `intro.ejs` 只在首頁渲染（`pageRoutes` 傳 `showIntro: true`），預設 hidden；緊接的 inline script 在第一次繪製前讀 `localStorage.flower_intro_seen` 決定是否顯示（z-95，蓋過 Splash），顯示時 `<html>` 加 `intro-open` 鎖捲動
 - **前後台共用元件**：`head.ejs`、`notification.ejs`、`notification.js`、`api.js`、`auth.js`。修改這些檔案會同時影響後台。
 
 ## 統一回應格式
