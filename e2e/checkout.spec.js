@@ -1,5 +1,5 @@
 const { test, expect } = require('@playwright/test');
-const { shot, registerViaApi, loginInBrowser, getProducts, createProductViaApi, cartBadge } = require('./helpers');
+const { shot, registerViaApi, loginInBrowser, getProducts, createProductViaApi, cartBadge, waitForVue } = require('./helpers');
 
 // 綠界測試站：一律攔截，E2E 不對外送出付款表單
 const ECPAY = 'https://payment-stage.ecpay.com.tw/**';
@@ -25,6 +25,7 @@ test.describe('結帳流程', () => {
     await shot(page, testInfo, 'cart-before-checkout');
     await page.getByRole('button', { name: '前往結帳' }).click();
     await expect(page).toHaveURL(/\/checkout$/);
+    await waitForVue(page);
     await expect(page.getByRole('heading', { name: '收件資料' })).toBeVisible();
     await expect(page.getByRole('heading', { name: '這次的花' })).toBeVisible();
     await shot(page, testInfo, 'checkout-empty');
@@ -99,6 +100,8 @@ test.describe('結帳流程', () => {
     await expect(summary).toContainText('NT$ 350');
 
     await page.getByRole('button', { name: '前往結帳' }).click();
+    await expect(page).toHaveURL(/\/checkout$/);
+    await waitForVue(page);
     const checkoutSummary = page.locator('aside').filter({ hasText: '這次的花' });
     await expect(checkoutSummary).toContainText('NT$ 150');
     await expect(checkoutSummary).toContainText('NT$ 350');

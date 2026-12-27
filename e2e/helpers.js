@@ -73,6 +73,14 @@ async function shot(page, testInfo, name) {
   await testInfo.attach(name, { path: file, contentType: 'image/png' });
 }
 
+/**
+ * 等 Vue 掛載完成（Vue 3 會在掛載容器加上 data-v-app）。
+ * in-DOM template 在掛載前就看得到，若太早操作，事件尚未綁定（例如表單會原生送出）。
+ */
+async function waitForVue(page) {
+  await page.waitForFunction(() => document.querySelector('#app')?.hasAttribute('data-v-app'));
+}
+
 function isMobile(testInfo) {
   return testInfo.project.name === 'mobile';
 }
@@ -95,5 +103,5 @@ function toast(page, text) {
 
 module.exports = {
   ADMIN, uniqueEmail, registerViaApi, loginViaApi, loginInBrowser, getProducts, createProductViaApi,
-  createOrderViaApi, shot, isMobile, openMenuIfMobile, cartBadge, toast,
+  createOrderViaApi, shot, waitForVue, isMobile, openMenuIfMobile, cartBadge, toast,
 };
