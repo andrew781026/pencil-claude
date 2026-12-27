@@ -20,6 +20,8 @@
 - `CartBadge`（header-init.js）：桌機與手機兩個購物車徽章共用，加入或移除後向 `/api/cart` 重新取數
 
 ### Changed
+- 文件全面更新：README（E2E 指令、開發流程）、ARCHITECTURE（目錄結構、前端架構、ECPay ReturnURL 說明）、DEVELOPMENT（前端規範、色票、Git 分支與 PR 流程、環境變數修正）、FEATURES（前台頁面行為、已知問題）、TESTING（JWT_SECRET 與獨立資料庫）
+- `docs/plans/archive/` 計畫檔依 `YYYY-MM-DD-<name>.md` 規範重新命名
 - 前台全面改版為「直排花曆」風格：宣紙灰底（paper）、靛墨（ink）、胭脂（rouge）單一強調色，標題用霞鶩文楷 TC、內文用 Noto Sans TC；中文直排標題見於首頁、品牌、登入、購物車空狀態與 404
 - 前台各頁（首頁、商品詳情、購物車、結帳、登入／註冊、我的訂單、訂單詳情、404）重寫版面，支援手機寬度；手機版頁首改為購物車圖示加選單
 - 訂單狀態標籤、付款結果橫幅、Toast 改用新色；訂單時間顯示至分鐘（將 SQLite UTC 時間轉為當地時間）

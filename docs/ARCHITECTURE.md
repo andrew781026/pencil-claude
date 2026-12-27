@@ -6,15 +6,20 @@
 ├── app.js                          # Express 應用設定：view engine、靜態檔案、middleware 串接、路由掛載、404/錯誤處理
 ├── server.js                       # 伺服器啟動入口，監聽 PORT（預設 3001）
 ├── package.json                    # 專案設定與 npm scripts
-├── vitest.config.js                # Vitest 測試設定（循序執行、檔案順序）
+├── vitest.config.js                # Vitest 測試設定（循序執行、檔案順序，只收 tests/**）
+├── playwright.config.js            # Playwright E2E 設定（desktop + mobile、錄影、截圖、獨立 DB 的 webServer）
 ├── swagger-config.js               # Swagger/OpenAPI 設定（OpenAPI 3.0.3）
 ├── generate-openapi.js             # 從 JSDoc 註解生成 openapi.json
-├── database.sqlite                 # SQLite 資料庫檔案（自動建立）
+├── database.sqlite                 # SQLite 資料庫檔案（自動建立，可用 DB_PATH 改路徑；不進版控）
 ├── .env                            # 環境變數（不進版控）
 ├── .env.example                    # 環境變數範本
 │
+├── design/
+│   ├── storefront.pen              # 前台設計稿（Pencil）：共用元件 + 桌機 11 幅、手機 7 幅
+│   └── generated*.png              # 設計稿用的 AI 生成商品照原檔
+│
 ├── src/
-│   ├── database.js                 # 資料庫初始化：建表、WAL 模式、foreign keys、種子資料（admin + 8 個花卉商品）
+│   ├── database.js                 # 資料庫初始化：建表、WAL 模式、foreign keys、種子資料（admin + 8 個花卉商品）；路徑可由 DB_PATH 覆寫
 │   ├── middleware/
 │   │   ├── authMiddleware.js       # JWT 驗證：解析 Bearer token → jwt.verify → 查 DB 確認用戶存在 → 設定 req.user
 │   │   ├── adminMiddleware.js      # 管理員權限檢查：req.user.role === 'admin'，否則 403
@@ -33,10 +38,10 @@
 │
 ├── views/
 │   ├── layouts/
-│   │   ├── front.ejs               # 前台佈局包裹器（head + header + body + footer + pageScript）
+│   │   ├── front.ejs               # 前台佈局包裹器（head + header + body + front-footer + pageScript），body 帶 .storefront
 │   │   └── admin.ejs               # 後台佈局包裹器（head + admin-header + sidebar + body）
 │   ├── pages/
-│   │   ├── index.ejs               # 首頁（商品卡片列表）
+│   │   ├── index.ejs               # 首頁（直排 hero、本季精選、品牌段落、所有花藝網格、顧客評語）
 │   │   ├── product-detail.ejs      # 商品詳情頁
 │   │   ├── cart.ejs                # 購物車頁面
 │   │   ├── checkout.ejs            # 結帳頁面
@@ -48,24 +53,29 @@
 │   │       ├── products.ejs        # 後台商品管理頁面
 │   │       └── orders.ejs          # 後台訂單管理頁面
 │   └── partials/
-│       ├── head.ejs                # HTML head 區塊
-│       ├── header.ejs              # 前台導覽列
+│       ├── head.ejs                # HTML head 區塊（前後台共用；載入 Noto Sans TC、霞鶩文楷 TC）
+│       ├── header.ejs              # 前台導覽列（手機版漢堡選單、兩個購物車徽章）
+│       ├── front-footer.ejs        # 前台頁尾（配送、付款說明）
+│       ├── checkout-steps.ejs      # 結帳三步驟指示（參數 step）
 │       ├── admin-header.ejs        # 後台導覽列
 │       ├── admin-sidebar.ejs       # 後台側邊欄
-│       ├── footer.ejs              # 頁尾
-│       └── notification.ejs        # 通知元件
+│       ├── footer.ejs              # 後台頁尾
+│       └── notification.ejs        # Toast 通知元件（前後台共用）
 │
 ├── public/
 │   ├── css/
-│   │   ├── input.css               # Tailwind CSS 輸入檔
-│   │   └── output.css              # 編譯後的 CSS
+│   │   ├── input.css               # Tailwind CSS 輸入檔（@theme 色票與字型、@utility vertical、動效）
+│   │   └── output.css              # 編譯後的 CSS（不進版控，npm run css:build 產生）
+│   ├── images/
+│   │   ├── *.jpg                   # 首頁 hero、品牌、登入、404 用圖
+│   │   └── products/*.jpg          # 8 款種子商品照片
 │   ├── stylesheets/
 │   │   └── style.css               # 額外自訂樣式
 │   └── js/
 │       ├── api.js                  # 前端 API 客戶端工具（fetch 封裝）
 │       ├── auth.js                 # 前端認證輔助（token 管理）
-│       ├── header-init.js          # 導覽列初始化
-│       ├── notification.js         # 通知系統
+│       ├── header-init.js          # 導覽列初始化：登入狀態、手機選單、CartBadge
+│       ├── notification.js         # Toast 通知（Notification.show）
 │       └── pages/
 │           ├── index.js            # 首頁腳本
 │           ├── product-detail.js   # 商品詳情頁腳本
@@ -85,6 +95,15 @@
     ├── orders.test.js              # 訂單 API 測試
     ├── adminProducts.test.js       # 後台商品 API 測試
     └── adminOrders.test.js         # 後台訂單 API 測試
+│
+└── e2e/
+    ├── helpers.js                  # E2E 輔助：API 註冊/登入/建單、localStorage 登入、shot() 截圖
+    ├── storefront.spec.js          # 首頁、商品詳情、404
+    ├── auth.spec.js                # 註冊、登入、登出
+    ├── cart.spec.js                # 購物車、徽章、免運進度、移除 modal
+    ├── checkout.spec.js            # 結帳 → 綠界（攔截）→ 我的訂單
+    ├── order-result.spec.js        # 付款結果橫幅、重新確認、他人訂單
+    └── admin.spec.js               # 後台進入與權限
 ```
 
 ## 啟動流程
@@ -185,6 +204,22 @@ server.js
 | `/admin/products` | 後台商品管理 | pages/admin-products.js |
 | `/admin/orders` | 後台訂單管理 | pages/admin-orders.js |
 
+## 前端架構
+
+- **頁面渲染**：Express 以 EJS 渲染外殼（layout + partial），每頁的互動由 `public/js/pages/<page>.js` 負責。
+- **Vue 3（CDN）**：各頁腳本以 `createApp(...).mount('#app')` 掛載，template 直接寫在 EJS 的 DOM 內（in-DOM template）。EJS 傳給前端的參數放在 `#app` 的 `data-*` 屬性（如 `data-order-id`、`data-payment-result`）。
+- **全域工具**（依序以 `<script>` 載入，皆為全域變數）：
+
+| 物件 / 函式 | 檔案 | 說明 |
+|-------------|------|------|
+| `Auth` | `auth.js` | token／使用者存於 localStorage（`flower_token`、`flower_user`）；訪客 ID 存 `flower_session_id`；`requireAuth()` 未登入導向 `/login?redirect=…`；`requireAdmin()` 非管理員導向 `/login` |
+| `apiFetch(url, options)` | `api.js` | 自動帶 `Authorization` 或 `X-Session-Id`；**任何 401 都會清除登入狀態並整頁導向 `/login`**；非 2xx 拋出 `{ status, data }` |
+| `Notification.show(msg, type)` | `notification.js` | Toast，type 為 success／error／warning／info，3 秒後淡出 |
+| `CartBadge.set(n)` / `refresh()` | `header-init.js` | 更新桌機與手機兩個購物車徽章（`[data-cart-badge]`），數字為**品項數**而非件數 |
+
+- **樣式**：Tailwind CSS v4（CSS-first `@theme`）。前台使用「直排花曆」色票（`paper`、`ink`、`rouge`、`pine`、`turmeric`、`line`…）與 `font-display`（霞鶩文楷 TC）；後台沿用舊色票（rose／cream／sage…）。body 預設樣式放在 `@layer base`，前台 utility 才能覆蓋。
+- **前後台共用元件**：`head.ejs`、`notification.ejs`、`notification.js`、`api.js`、`auth.js`。修改這些檔案會同時影響後台。
+
 ## 統一回應格式
 
 所有 API 端點皆使用以下 JSON 格式回應：
@@ -282,7 +317,7 @@ server.js
 ## 資料庫 Schema
 
 引擎：SQLite3（better-sqlite3，同步 API）  
-檔案：`database.sqlite`（專案根目錄，自動建立）  
+檔案：`database.sqlite`（專案根目錄，自動建立；設定 `DB_PATH` 可改路徑，E2E 用 `e2e/.tmp/e2e.sqlite`）  
 模式：WAL（Write-Ahead Logging），啟用 foreign keys
 
 ### users
@@ -373,6 +408,8 @@ server.js
 ## 綠界金流付款流程
 
 本系統整合綠界 ECPay AIO 金流。因專案運行於本地端，無法接收綠界 Server Notify（ReturnURL），故採用主動查詢架構：
+
+> AIO 參數中的 `ReturnURL` 填的是 `${BASE_URL}/ecpay/notify`（綠界規定必填），但**專案沒有實作這個路由**；付款結果一律以 QueryTradeInfo 主動查詢確認。`ClientBackURL` 為 `${BASE_URL}/orders/:id?payment=pending`，因此 `BASE_URL` 需設成瀏覽器可開啟的網址。
 
 ```
 用戶結帳 → POST /api/orders（建立訂單，含 merchant_trade_no）
