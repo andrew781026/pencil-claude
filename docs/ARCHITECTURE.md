@@ -216,7 +216,7 @@ server.js
 ## 前端架構
 
 - **頁面渲染**：Express 以 EJS 渲染外殼（layout + partial），每頁的互動由 `public/js/pages/<page>.js` 負責。
-- **Vue 3（CDN）**：各頁腳本以 `createApp(...).mount('#app')` 掛載，template 直接寫在 EJS 的 DOM 內（in-DOM template）。EJS 傳給前端的參數放在 `#app` 的 `data-*` 屬性（如 `data-order-id`、`data-payment-result`）。`#app` 一律帶 `v-cloak`，搭配 `input.css` 的 `[v-cloak] { display: none !important }`，Vue 掛載前隱藏未編譯的模板；頁首、頁尾由伺服器渲染，不受影響。
+- **Vue 3（CDN，鎖定 3.5.48 並帶 SRI）**：前後台 layout 以完整版號與 `integrity` 從 unpkg 載入（`tests/layout.test.js` 把關）；各頁腳本以 `createApp(...).mount('#app')` 掛載，template 直接寫在 EJS 的 DOM 內（in-DOM template）。EJS 傳給前端的參數放在 `#app` 的 `data-*` 屬性（如 `data-order-id`、`data-payment-result`）。`#app` 一律帶 `v-cloak`，搭配 `input.css` 的 `[v-cloak] { display: none !important }`，Vue 掛載前隱藏未編譯的模板；頁首、頁尾由伺服器渲染，不受影響。
 - **全域工具**（依序以 `<script>` 載入，皆為全域變數）：
 
 | 物件 / 函式 | 檔案 | 說明 |

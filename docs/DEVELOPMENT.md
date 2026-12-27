@@ -193,6 +193,15 @@ CREATE TABLE IF NOT EXISTS your_table (
 - **z-index 層級**：頁首 `z-50`、刪除確認 modal `z-[60]`、Splash `z-[90]`、首次進站開場 `z-[95]`、Toast `z-[100]`
 - **localStorage key**：`flower_token`、`flower_user`、`flower_session_id`、`flower_intro_seen`（開場已看過）
 
+### 升級 Vue 版本
+
+Vue 從 unpkg 載入，鎖定完整版號並帶 SRI，**不會自動升級**。要升級時：
+
+1. 查最新版：`npm view vue@3 version`
+2. 計算雜湊：`curl -sL https://unpkg.com/vue@<版本>/dist/vue.global.prod.js | openssl dgst -sha384 -binary | openssl base64 -A`
+3. 同時修改 `views/layouts/front.ejs` 與 `views/layouts/admin.ejs` 的 `src` 版號與 `integrity="sha384-…"`（兩者必須相同，`tests/layout.test.js` 會檢查）
+4. 開 PR，CI 的 E2E 全過才合併；雜湊錯誤時瀏覽器會拒絕載入 Vue，E2E 會全部失敗
+
 ## Git 分支與 PR 流程
 
 - **禁止直接在 `main` commit 或 push**。GitHub 已對 `main` 開啟分支保護：必須經 PR 合併，管理員也不例外，且禁止 force push 與刪除

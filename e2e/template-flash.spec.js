@@ -4,7 +4,7 @@ const { shot, registerViaApi, loginInBrowser, getProducts, createOrderViaApi, AD
 // 模擬「Vue 尚未載入」：攔下 unpkg 的 Vue，頁面停在掛載前的狀態。
 // 這時 in-DOM template 不可以把 {{ ... }} 或 v-if 的各分支直接露給使用者。
 async function blockVue(page) {
-  await page.route('https://unpkg.com/vue@3/**', (route) => route.abort());
+  await page.route('https://unpkg.com/vue@*/**', (route) => route.abort());
 }
 
 async function expectNoRawTemplate(page) {

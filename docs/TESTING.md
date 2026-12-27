@@ -40,6 +40,7 @@ export default defineConfig({
         'tests/adminOrders.test.js',
         'tests/shipping.test.js',
         'tests/cartMerge.test.js',
+        'tests/layout.test.js',
       ],
     },
     hookTimeout: 10000,     // beforeAll/afterAll 等 hook 的逾時時間（10 秒）
@@ -60,6 +61,7 @@ export default defineConfig({
 | `tests/adminProducts.test.js` | 後台商品列表、新增、更新、刪除、權限檢查 | 依賴 admin 帳號 |
 | `tests/adminOrders.test.js` | 後台訂單列表、詳情、狀態篩選 | 依賴訂單存在 + admin 帳號 |
 | `tests/cartMerge.test.js` | 註冊／登入時合併訪客購物車、同商品數量相加且不超過庫存、無 session 或空購物車不合併、登入失敗不合併 | admin 帳號（自行建立測試商品） |
+| `tests/layout.test.js` | 前後台 layout 的 Vue CDN 必須鎖定完整版本並帶 SRI，且兩者版本相同 | 無 |
 | `tests/shipping.test.js` | 運費（未滿／剛好／超過 NT$500）、訂單與後台回傳小計與運費、綠界 TotalAmount／ItemName | admin 帳號（自行建立 NT$200／300 測試商品） |
 
 ## 執行順序與依賴關係
