@@ -14,7 +14,7 @@
 
 | 項目 | PR | 狀態 |
 |------|----|------|
-| 鎖定 Vue 的 CDN 版本（3.5.48 + SRI） | 見 `chore/pin-vue-version` 分支的 PR | CI 執行中 |
+| 鎖定 Vue 的 CDN 版本（3.5.48 + SRI） | [#10](https://github.com/andrew781026/pencil-claude/pull/10) | CI 通過後等審核合併 |
 
 ---
 
