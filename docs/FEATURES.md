@@ -333,7 +333,7 @@
 - 產生 ECPay 所需參數：MerchantID、MerchantTradeNo、MerchantTradeDate（台灣時區）、TotalAmount（訂單 `total_amount`，含運費）、ItemName（商品名稱以 `#` 連接，有運費時最後加一項「運費 x1」，上限 400 bytes）等
 - 計算 CheckMacValue（SHA256，ECPay 專用 URL 編碼）
 - 設定 ClientBackURL 為 `/orders/:orderId?payment=pending`（付款後瀏覽器導回）
-- 設定 ReturnURL 為 `${BASE_URL}/ecpay/notify`（本地端不會被呼叫，但為必填欄位）
+- 設定 ReturnURL 為 `${BASE_URL}/ecpay/notify`（見下方「POST /ecpay/notify」；本機收不到，需公開網址）
 - 回傳 Content-Type: text/html，瀏覽器自動送出表單
 
 **ECPay 參數**：
@@ -345,6 +345,27 @@
 | PaymentType | `aio` | 固定值 |
 | ChoosePayment | `ALL` | 顯示所有付款方式 |
 | EncryptType | `1` | SHA256 |
+
+### POST /ecpay/notify — 綠界付款結果通知（ReturnURL）
+
+**行為描述**：綠界在付款完成後以 Server to Server 的 form POST 通知付款結果。規格見 https://developers.ecpay.com.tw/2878.md。
+
+**處理順序**：
+
+| 情況 | 訂單 | 回應 |
+|------|------|------|
+| CheckMacValue 不符（含欄位被竄改） | 不變 | 400 `0|CheckMacValue Error` |
+| MerchantID 不是本站 | 不變 | 400 `0|MerchantID Error` |
+| 找不到 MerchantTradeNo 對應的訂單 | — | 200 `1|OK`（記錄警告） |
+| `SimulatePaid=1`（後台模擬付款，未實際收款） | 不變 | 200 `1|OK` |
+| `RtnCode` 不是 `'1'`（失敗，或如 10300066「待確認」） | 維持 pending | 200 `1|OK`（記錄 RtnMsg） |
+| `TradeAmt` 與訂單 `total_amount` 不符 | 不變 | 200 `1|OK`（記錄錯誤） |
+| 其他（付款成功） | pending → paid，寫入 `ecpay_trade_no`、`paid_at` | 200 `1|OK` |
+
+**業務邏輯**：
+- 回應一律為純文字 `1|OK`、HTTP 200；格式錯誤時綠界會隔 5～15 分鐘重送，當天共 4 次
+- 冪等：只更新 `status = 'pending'` 的訂單，重送的通知不會重複處理
+- 綠界只會呼叫 443 port 的合法網域，且不可放在 CDN 後方；本機開發需用 ngrok 等工具轉發
 
 ### POST /api/orders/:id/check-payment — 查詢綠界付款狀態
 
@@ -537,5 +558,4 @@
 
 | 問題 | 影響 | 位置 |
 |------|------|------|
-| 綠界 ReturnURL 無對應路由 | `/ecpay/notify` 未實作；本地端以主動查詢取代，部署到公開網址時應補上 | `src/utils/ecpay.js` |
 | 註冊固定 bcrypt 10 rounds | 不受 `NODE_ENV=test` 影響，測試較慢 | `src/routes/authRoutes.js` |

@@ -497,7 +497,11 @@ router.post('/:id/check-payment', async (req, res) => {
     const result = await queryTradeInfo(order.merchant_trade_no);
 
     if (result.TradeStatus === '1') {
-      db.prepare('UPDATE orders SET status = ? WHERE id = ?').run('paid', order.id);
+      // 與 /ecpay/notify 相同：只更新仍為 pending 的訂單，並記錄綠界交易編號與付款時間
+      db.prepare(
+        `UPDATE orders SET status = 'paid', ecpay_trade_no = COALESCE(ecpay_trade_no, ?), paid_at = COALESCE(paid_at, ?)
+         WHERE id = ? AND status = 'pending'`
+      ).run(result.TradeNo || null, result.PaymentDate || null, order.id);
       const updated = db.prepare('SELECT * FROM orders WHERE id = ?').get(order.id);
       const items = db.prepare('SELECT product_name, product_price, quantity FROM order_items WHERE order_id = ?').all(order.id);
       return res.json({

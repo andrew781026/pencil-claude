@@ -5,6 +5,8 @@
 ## [Unreleased]
 
 ### Added
+- 綠界付款結果通知 `POST /ecpay/notify`（ReturnURL）：驗證 CheckMacValue 與 MerchantID，RtnCode=1、非模擬付款且金額相符時把待付款訂單改為已付款；冪等處理重送；回純文字 `1|OK`
+- `orders` 新增 `ecpay_trade_no`（綠界交易編號）、`paid_at`（付款時間），由 ReturnURL 或 QueryTradeInfo 寫入
 - Splash 首屏載入（前台每頁）：直排品牌字＋花莖線載入動畫，Vue 掛載後淡出；延遲 300ms 才出現，快速載入不閃現
 - 首次進站開場（僅首頁、只出現一次）：花曆月頁設計，「進入花店」／「略過」／Esc 關閉後月頁向上翻起離場；設計稿新增桌機與手機各 2 幅
 - E2E `splash-intro.spec.js`；Playwright 預設 storageState 視為已看過開場
@@ -24,6 +26,7 @@
 - `CartBadge`（header-init.js）：桌機與手機兩個購物車徽章共用，加入或移除後向 `/api/cart` 重新取數
 
 ### Changed
+- `POST /api/orders/:id/check-payment` 改為只更新 pending 訂單，並記錄綠界交易編號與付款時間（與 ReturnURL 一致）
 - 文件全面更新：README（E2E 指令、開發流程）、ARCHITECTURE（目錄結構、前端架構、ECPay ReturnURL 說明）、DEVELOPMENT（前端規範、色票、Git 分支與 PR 流程、環境變數修正）、FEATURES（前台頁面行為、已知問題）、TESTING（JWT_SECRET 與獨立資料庫）
 - `docs/plans/archive/` 計畫檔依 `YYYY-MM-DD-<name>.md` 規範重新命名
 - 前台全面改版為「直排花曆」風格：宣紙灰底（paper）、靛墨（ink）、胭脂（rouge）單一強調色，標題用霞鶩文楷 TC、內文用 Noto Sans TC；中文直排標題見於首頁、品牌、登入、購物車空狀態與 404
