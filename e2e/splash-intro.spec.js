@@ -5,7 +5,7 @@ const FRESH = { cookies: [], origins: [] }; // 從未造訪過的瀏覽器
 
 test.describe('Splash 首屏載入', () => {
   test('Vue 尚未載入時顯示 Splash，頁首頁尾之上', async ({ page }, testInfo) => {
-    await page.route('https://unpkg.com/vue@3/**', (route) => route.abort());
+    await page.route('https://unpkg.com/vue@*/**', (route) => route.abort());
     await page.goto('/cart');
     const splash = page.locator('#splash');
     await expect(splash).toBeVisible();
