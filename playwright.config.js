@@ -1,0 +1,43 @@
+// @ts-check
+const { defineConfig, devices } = require('@playwright/test');
+
+const PORT = 3101;
+const BASE_URL = `http://localhost:${PORT}`;
+
+module.exports = defineConfig({
+  testDir: 'e2e',
+  outputDir: 'e2e/results',
+  fullyParallel: false,
+  workers: 1, // 所有案例共用同一個 E2E 資料庫
+  retries: 0,
+  timeout: 30_000,
+  expect: { timeout: 7_000 },
+  reporter: [['list'], ['html', { outputFolder: 'e2e/report', open: 'never' }]],
+  use: {
+    baseURL: BASE_URL,
+    video: 'on',
+    screenshot: 'on',
+    trace: 'retain-on-failure',
+    locale: 'zh-TW',
+    timezoneId: 'Asia/Taipei',
+  },
+  projects: [
+    { name: 'desktop', use: { ...devices['Desktop Chrome'], viewport: { width: 1440, height: 900 } } },
+    { name: 'mobile', use: { ...devices['iPhone 13'], browserName: 'chromium' } },
+  ],
+  webServer: {
+    // 每次以全新的 E2E 資料庫啟動，不碰專案根目錄的 database.sqlite
+    command: 'rm -rf e2e/.tmp && mkdir -p e2e/.tmp && npm run css:build && node server.js',
+    url: BASE_URL,
+    reuseExistingServer: false,
+    timeout: 60_000,
+    env: {
+      PORT: String(PORT),
+      DB_PATH: 'e2e/.tmp/e2e.sqlite',
+      JWT_SECRET: 'e2e-secret',
+      NODE_ENV: 'test',
+      BASE_URL,
+      FRONTEND_URL: BASE_URL,
+    },
+  },
+});

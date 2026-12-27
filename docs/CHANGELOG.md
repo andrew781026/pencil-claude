@@ -15,6 +15,8 @@
 - 前台專用頁尾 `views/partials/front-footer.ejs`、結帳步驟 `views/partials/checkout-steps.ejs`
 - 首頁、品牌、登入、404 用圖 `public/images/*.jpg`
 - 8 款商品照片 `public/images/products/*.jpg`（取自設計稿，同一背景與光線）；種子資料 `image_url` 改指向此處，原本的 Unsplash 外連不再使用
+- Playwright E2E 測試（`e2e/`，`npm run test:e2e`）：6 個檔案、18 個案例 × desktop／mobile，每案錄影與逐步截圖；綠界付款頁以攔截替身取代
+- `src/database.js` 支援 `DB_PATH` 環境變數，E2E 使用獨立資料庫
 - `CartBadge`（header-init.js）：桌機與手機兩個購物車徽章共用，加入或移除後向 `/api/cart` 重新取數
 
 ### Changed

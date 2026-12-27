@@ -39,3 +39,8 @@ coverage/
 .claude/*.local.json
 public/css/output.css
 qa.md
+
+# Playwright E2E
+e2e/.tmp/
+e2e/results/
+e2e/report/

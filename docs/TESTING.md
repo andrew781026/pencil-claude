@@ -246,3 +246,50 @@ it('should work with session ID', async () => {
 - 不需要管理埠號衝突
 - 不會觸發 `server.js` 中的 `app.listen()`
 - `database.js` 在 `require('../app')` 時即初始化（建表 + 種子資料）
+
+## E2E 測試（Playwright）
+
+以真實瀏覽器走過前台主要流程，**每個案例都會錄影並截圖**。
+
+```bash
+npm run test:e2e          # 執行全部 E2E（desktop 1440×900 + mobile iPhone 13 兩組）
+npm run test:e2e:report   # 開啟 HTML 報告，可逐案例看影片、截圖、trace
+npx playwright test e2e/cart.spec.js --project=desktop   # 只跑單一檔案／裝置
+```
+
+首次執行前需安裝瀏覽器：`npx playwright install chromium`。
+
+### 隔離資料庫
+
+`playwright.config.js` 的 `webServer` 會以 port **3101** 啟動 `node server.js`，並帶入 `DB_PATH=e2e/.tmp/e2e.sqlite`（`src/database.js` 支援此環境變數）。每次執行前會刪除 `e2e/.tmp/`，所以都是全新的種子資料，不會碰到專案根目錄的 `database.sqlite`。
+
+### 案例
+
+| 檔案 | 涵蓋 |
+|------|------|
+| `e2e/storefront.spec.js` | 首頁 hero／精選／8 款商品、進入商品詳情與數量步進器、商品不存在、404 |
+| `e2e/auth.spec.js` | 註冊欄位驗證、註冊後頁首切換與登出、既有帳號登入、密碼錯誤 |
+| `e2e/cart.spec.js` | 訪客加入購物車與徽章、調整數量與免運進度、移除確認 modal、未登入結帳導向登入 |
+| `e2e/checkout.spec.js` | 登入 → 結帳表單驗證 → 建立訂單 → 導向綠界 → 我的訂單／訂單詳情出現待付款 |
+| `e2e/order-result.spec.js` | 付款成功、付款失敗、結果未回傳時自動查詢並可重新確認、不能看別人的訂單 |
+| `e2e/admin.spec.js` | 管理員進入商品／訂單管理、一般會員被擋 |
+
+共用工具在 `e2e/helpers.js`：API 註冊／登入、寫入 localStorage 登入狀態、API 建單、`shot()` 具名全頁截圖。
+
+### 外部服務
+
+- 綠界付款頁（`https://payment-stage.ecpay.com.tw/**`）以 `page.route` 攔截，回傳替身頁面，並斷言送出的表單含 `MerchantTradeNo`、`CheckMacValue`。
+- `POST /api/orders/:id/check-payment` 會由伺服器向綠界查詢，E2E 在瀏覽器端以 `page.route` 回傳 mock 結果。
+
+### 產出
+
+- 錄影：`e2e/results/<案例>-<desktop|mobile>/video.webm`
+- 截圖：同資料夾 `01-xxx.png`、`02-xxx.png`…（依步驟編號），另有結束時的 `test-finished-1.png`
+- 報告：`e2e/report/index.html`
+- 失敗時另保留 `trace.zip`（`npx playwright show-trace <路徑>`）
+
+以上目錄皆已列入 `.gitignore`。
+
+### 已知問題（`test.fixme`）
+
+- 登入時密碼錯誤看不到錯誤提示：`public/js/api.js` 對所有 401 回應都整頁導向 `/login`，錯誤 toast 來不及顯示。修正後移除 `e2e/auth.spec.js` 中的 `test.fixme` 即可。

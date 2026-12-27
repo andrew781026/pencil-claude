@@ -15,5 +15,6 @@ export default defineConfig({
       ],
     },
     hookTimeout: 10000,
+    include: ['tests/**/*.test.js'],
   },
 });
