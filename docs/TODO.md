@@ -14,7 +14,7 @@
 
 | 項目 | PR | 狀態 |
 |------|----|------|
-| Toast 顏色改由主題（`data-theme`）控制，後台恢復舊色 | [#13](https://github.com/andrew781026/pencil-claude/pull/13) | 等 CI 與審核 |
+| — | — | 目前沒有待審核的 PR |
 
 ---
 
@@ -42,6 +42,7 @@
 
 | 日期 | 項目 | PR |
 |------|------|----|
+| 2026-12-27 | Toast 顏色改由主題（`data-theme`）控制，後台恢復鼠尾草綠／紅／杏／灰 | [#13](https://github.com/andrew781026/pencil-claude/pull/13) |
 | 2026-12-27 | 同步 TODO（PR #10、#11 合併後） | [#12](https://github.com/andrew781026/pencil-claude/pull/12) |
 | 2026-12-27 | 綠界付款結果通知 `POST /ecpay/notify`（ReturnURL），訂單記錄綠界交易編號與付款時間 | [#11](https://github.com/andrew781026/pencil-claude/pull/11) |
 | 2026-12-27 | 鎖定 Vue CDN 版本 3.5.48 並加上 SRI | [#10](https://github.com/andrew781026/pencil-claude/pull/10) |
