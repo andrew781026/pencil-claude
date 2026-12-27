@@ -86,6 +86,15 @@ function initializeDatabase() {
   } catch (e) {
     // Column already exists, ignore
   }
+  // Migration: 綠界付款結果通知（ReturnURL）寫入的綠界交易編號與付款時間
+  for (const column of ['ecpay_trade_no TEXT', 'paid_at TEXT']) {
+    try {
+      db.exec(`ALTER TABLE orders ADD COLUMN ${column}`);
+    } catch (e) {
+      // Column already exists, ignore
+    }
+  }
+
   // 舊訂單未收運費：小計即總額
   db.exec(`UPDATE orders SET subtotal = total_amount WHERE subtotal IS NULL`);
 

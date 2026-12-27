@@ -37,6 +37,7 @@
 │       ├── orderRoutes.js          # 訂單路由：建立、列表、詳情、模擬付款、綠界付款查詢（全部需 JWT）
 │       ├── adminProductRoutes.js   # 後台商品路由：CRUD（需 JWT + admin）
 │       ├── adminOrderRoutes.js     # 後台訂單路由：列表（含狀態篩選）、詳情（需 JWT + admin）
+│       ├── ecpayRoutes.js          # 綠界付款結果通知 POST /ecpay/notify（ReturnURL）
 │       └── pageRoutes.js           # 頁面路由：渲染 EJS 模板（無認證）+ 綠界付款表單頁
 │
 ├── views/
@@ -210,6 +211,7 @@ server.js
 | `/orders` | 我的訂單 | pages/orders.js |
 | `/orders/:id` | 訂單詳情 | pages/order-detail.js |
 | `/ecpay/payment/:orderId` | 綠界付款表單（自動送出） | —（直接回傳 HTML） |
+| `POST /ecpay/notify` | 綠界付款結果通知（ReturnURL，Server to Server，回純文字 `1\|OK`） | —（`src/routes/ecpayRoutes.js`） |
 | `/admin/products` | 後台商品管理 | pages/admin-products.js |
 | `/admin/orders` | 後台訂單管理 | pages/admin-orders.js |
 
@@ -381,7 +383,9 @@ server.js
 | shipping_fee | INTEGER | NOT NULL DEFAULT 0 | 運費（滿 NT$500 免運，否則 NT$150） |
 | total_amount | INTEGER | NOT NULL | 訂單總金額 = subtotal + shipping_fee（即送往綠界的 TotalAmount） |
 | status | TEXT | NOT NULL DEFAULT 'pending', CHECK IN ('pending','paid','failed') | 訂單狀態 |
-| merchant_trade_no | TEXT | 可為 NULL | 綠界交易編號（由 order_no 去除連字號產生，如 `ORD20260412A1B2C`） |
+| merchant_trade_no | TEXT | 可為 NULL | 特店交易編號（送給綠界的 MerchantTradeNo，由 order_no 去除連字號產生，如 `ORD20260412A1B2C`） |
+| ecpay_trade_no | TEXT | 可為 NULL | 綠界交易編號（TradeNo），付款成功時由 ReturnURL 或 QueryTradeInfo 寫入 |
+| paid_at | TEXT | 可為 NULL | 付款時間（綠界 PaymentDate，`yyyy/MM/dd HH:mm:ss`，台灣時間） |
 | created_at | TEXT | NOT NULL DEFAULT datetime('now') | 建立時間 |
 
 ### order_items
@@ -422,9 +426,12 @@ server.js
 
 ## 綠界金流付款流程
 
-本系統整合綠界 ECPay AIO 金流。因專案運行於本地端，無法接收綠界 Server Notify（ReturnURL），故採用主動查詢架構：
+本系統整合綠界 ECPay AIO 金流，付款結果有兩條路徑，任一條確認付款即把訂單改為 paid（都只更新 `status = 'pending'` 的訂單，重複處理不會出錯）：
 
-> AIO 參數中的 `ReturnURL` 填的是 `${BASE_URL}/ecpay/notify`（綠界規定必填），但**專案沒有實作這個路由**；付款結果一律以 QueryTradeInfo 主動查詢確認。`ClientBackURL` 為 `${BASE_URL}/orders/:id?payment=pending`，因此 `BASE_URL` 需設成瀏覽器可開啟的網址。
+1. **綠界主動通知（ReturnURL）**：`POST /ecpay/notify`，Server to Server。部署到公開網址後的主要路徑。
+2. **前端主動查詢**：`POST /api/orders/:id/check-payment` 呼叫 QueryTradeInfo。本機開發收不到綠界通知時的替代方案，也是通知延遲時的補救。
+
+> `ReturnURL` 為 `${BASE_URL}/ecpay/notify`，綠界只會呼叫 **443 port、合法網域、不在 CDN 後方**的網址，所以本機（localhost:3001）收不到通知，需用 ngrok 等工具轉發或部署後測試。`ClientBackURL` 為 `${BASE_URL}/orders/:id?payment=pending`，因此 `BASE_URL` 需設成瀏覽器可開啟的網址。
 
 ```
 用戶結帳 → POST /api/orders（建立訂單，含 merchant_trade_no）
@@ -439,7 +446,12 @@ server.js
   ├─ 綠界透過 ClientBackURL 將瀏覽器導回
   │    └─ /orders/:orderId?payment=pending
   │
-  └─ 付款驗證
+  ├─ 綠界 Server POST /ecpay/notify（ReturnURL，與導回順序不固定）
+  │    ├─ 驗證 CheckMacValue（timing-safe）與 MerchantID → 不符回 400，不回 1|OK
+  │    ├─ 找不到訂單 / SimulatePaid=1 / RtnCode≠'1' / TradeAmt≠total_amount → 不更新，回 1|OK
+  │    └─ 否則 UPDATE status='paid'、ecpay_trade_no、paid_at（WHERE status='pending'）→ 回 1|OK
+  │
+  └─ 付款驗證（補救／本機）
        └─ POST /api/orders/:id/check-payment
             ├─ 呼叫綠界 QueryTradeInfo API（TimeStamp 每次重新產生）
             ├─ TradeStatus === '1' → 更新訂單狀態為 paid

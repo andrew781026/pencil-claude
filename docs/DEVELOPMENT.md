@@ -159,7 +159,7 @@ CREATE TABLE IF NOT EXISTS your_table (
 | `ECPAY_HASH_IV` | 綠界 HashIV | 選填 | 測試特店向量（見 `src/utils/ecpay.js`） |
 | `ECPAY_ENV` | 綠界環境：`staging` 或 `production` | 選填 | `staging` |
 
-> `BASE_URL` 也用於組綠界的 `ReturnURL`、`ClientBackURL`，需為瀏覽器可開啟的網址。
+> `BASE_URL` 也用於組綠界的 `ReturnURL`、`ClientBackURL`，需為瀏覽器可開啟的網址。部署時應設為 `https://<網域>`（不帶 port）：綠界只會把付款結果通知送到 443 port 的合法網域，且主機不可放在 CDN 後方，否則 `POST /ecpay/notify` 收不到通知。
 
 ## 前端開發規範
 

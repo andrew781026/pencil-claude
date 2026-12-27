@@ -14,7 +14,7 @@
 
 | 項目 | PR | 狀態 |
 |------|----|------|
-| 登入或註冊時合併訪客購物車 | [#8](https://github.com/andrew781026/pencil-claude/pull/8) | CI 已通過，等審核合併 |
+| 綠界付款結果通知 `POST /ecpay/notify`（ReturnURL） | 見 `feat/ecpay-notify` 分支的 PR | CI 通過後等審核合併 |
 
 ---
 
@@ -25,13 +25,6 @@
 - **現況**：`views/layouts/front.ejs`、`views/layouts/admin.ejs` 從 `https://unpkg.com/vue@3/dist/vue.global.prod.js` 載入 Vue，只指定大版本。
 - **風險**：Vue 3 一發布新版，網站就會自動換用，沒有經過測試；unpkg 也可能因此回傳不同快取，行為不一致。
 - **做法**：改成明確版本（例如 `vue@3.5.x` 的完整版號），可考慮加上 `integrity`（SRI）。兩個 layout 要一起改，CI 的 E2E 會驗證。
-
-### 2. 綠界付款通知網址 `/ecpay/notify`（部署到公開網址前要做）
-
-- **現況**：送給綠界的 `ReturnURL` 是 `${BASE_URL}/ecpay/notify`，但專案沒有這個路由。在本機以 `POST /api/orders/:id/check-payment` 主動查詢代替，所以目前沒有影響。
-- **風險**：部署到公開網址後，若使用者付款後沒回到網站，訂單會一直停在「待付款」。
-- **做法**：實作 `POST /ecpay/notify`，驗證 `CheckMacValue`（`src/utils/ecpay.js` 已有 `verifyCheckMacValue`），更新訂單狀態並回傳綠界要求的 `1|OK`。
-- **相關**：`src/utils/ecpay.js`、`src/routes/pageRoutes.js`、`docs/ARCHITECTURE.md`「綠界金流付款流程」。
 
 ---
 
@@ -48,12 +41,20 @@
 - **現況**：前台改版時，因 `public/js/notification.js`、`views/partials/notification.ejs` 前後台共用，後台的 Toast 也換成前台新色（松綠、胭脂、薑黃、靛墨）與較小圓角。後台原本是鼠尾草綠、紅、杏、灰。
 - **待決定**：保留新色，或讓後台恢復舊色？若恢復，可讓 `notification.js` 依前台或後台選用色組。
 
+### 綠界通知上線前要確認（部署時）
+
+- `BASE_URL` 設為 `https://<網域>`、443 port、主機不在 CDN 後方。
+- 正式環境改用專屬的 `ECPAY_MERCHANT_ID`／`ECPAY_HASH_KEY`／`ECPAY_HASH_IV`，並設 `ECPAY_ENV=production`。
+- 用綠界廠商後台的「模擬付款」確認 `/ecpay/notify` 收得到（模擬付款不會把訂單改為已付款，看伺服器 log 即可）。
+
 ---
 
 ## 已完成
 
 | 日期 | 項目 | PR |
 |------|------|----|
+| 2026-12-27 | 新增待辦清單 `docs/TODO.md` | [#9](https://github.com/andrew781026/pencil-claude/pull/9) |
+| 2026-12-27 | 登入或註冊時合併訪客購物車（訪客結帳流程恢復正常） | [#8](https://github.com/andrew781026/pencil-claude/pull/8) |
 | 2026-12-27 | 登入密碼錯誤時顯示錯誤提示（`apiFetch` 不再對登入／註冊的 401 整頁導向） | [#7](https://github.com/andrew781026/pencil-claude/pull/7) |
 | 2026-12-27 | Splash 首屏載入與首次進站開場（含設計稿） | [#6](https://github.com/andrew781026/pencil-claude/pull/6) |
 | 2026-12-27 | Vue 掛載前不再閃現 `{{ }}`（`v-cloak`） | [#5](https://github.com/andrew781026/pencil-claude/pull/5) |
