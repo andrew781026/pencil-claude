@@ -38,6 +38,7 @@ export default defineConfig({
         'tests/orders.test.js',
         'tests/adminProducts.test.js',
         'tests/adminOrders.test.js',
+        'tests/shipping.test.js',
       ],
     },
     hookTimeout: 10000,     // beforeAll/afterAll 等 hook 的逾時時間（10 秒）
@@ -57,6 +58,7 @@ export default defineConfig({
 | `tests/orders.test.js` | 建立訂單、空購物車、認證要求、訂單列表、詳情、付款 | 依賴購物車有品項 |
 | `tests/adminProducts.test.js` | 後台商品列表、新增、更新、刪除、權限檢查 | 依賴 admin 帳號 |
 | `tests/adminOrders.test.js` | 後台訂單列表、詳情、狀態篩選 | 依賴訂單存在 + admin 帳號 |
+| `tests/shipping.test.js` | 運費（未滿／剛好／超過 NT$500）、訂單與後台回傳小計與運費、綠界 TotalAmount／ItemName | admin 帳號（自行建立 NT$200／300 測試商品） |
 
 ## 執行順序與依賴關係
 
@@ -287,7 +289,7 @@ npx playwright test e2e/cart.spec.js --project=desktop   # 只跑單一檔案／
 | `e2e/storefront.spec.js` | 首頁 hero／精選／8 款商品、進入商品詳情與數量步進器、商品不存在、404 |
 | `e2e/auth.spec.js` | 註冊欄位驗證、註冊後頁首切換與登出、既有帳號登入、密碼錯誤 |
 | `e2e/cart.spec.js` | 訪客加入購物車與徽章、調整數量與免運進度、移除確認 modal、未登入結帳導向登入 |
-| `e2e/checkout.spec.js` | 登入 → 結帳表單驗證 → 建立訂單 → 導向綠界 → 我的訂單／訂單詳情出現待付款 |
+| `e2e/checkout.spec.js` | 登入 → 結帳表單驗證 → 建立訂單 → 導向綠界 → 我的訂單／訂單詳情出現待付款；未滿免運門檻時運費單獨列出並計入購物車、結帳、綠界與訂單金額 |
 | `e2e/order-result.spec.js` | 付款成功、付款失敗、結果未回傳時自動查詢並可重新確認、不能看別人的訂單 |
 | `e2e/admin.spec.js` | 管理員進入商品／訂單管理、一般會員被擋 |
 

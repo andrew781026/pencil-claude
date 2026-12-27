@@ -27,7 +27,8 @@
 │   │   ├── sessionMiddleware.js    # 提取 X-Session-Id header → 設定 req.sessionId（訪客購物車用）
 │   │   └── errorHandler.js         # 全域錯誤處理：安全訊息對照表，500 一律回「伺服器內部錯誤」
 │   ├── utils/
-│   │   └── ecpay.js                # 綠界 ECPay 工具：CheckMacValue 簽章、URL 編碼、AIO 表單產生、QueryTradeInfo 查詢
+│   │   ├── ecpay.js                # 綠界 ECPay 工具：CheckMacValue 簽章、URL 編碼、AIO 表單產生、QueryTradeInfo 查詢
+│   │   └── shipping.js             # 運費規則（唯一來源）：FREE_SHIPPING_THRESHOLD、SHIPPING_FEE、calcShippingFee()
 │   └── routes/
 │       ├── authRoutes.js           # 認證路由：註冊、登入、個人資料
 │       ├── productRoutes.js        # 公開商品路由：列表（分頁）、詳情
@@ -95,7 +96,8 @@
     ├── cart.test.js                # 購物車 API 測試
     ├── orders.test.js              # 訂單 API 測試
     ├── adminProducts.test.js       # 後台商品 API 測試
-    └── adminOrders.test.js         # 後台訂單 API 測試
+    ├── adminOrders.test.js         # 後台訂單 API 測試
+    └── shipping.test.js            # 運費計算、訂單金額、綠界 TotalAmount／ItemName
 │
 └── e2e/
     ├── helpers.js                  # E2E 輔助：API 註冊/登入/建單、localStorage 登入、shot() 截圖
@@ -365,7 +367,9 @@ server.js
 | recipient_name | TEXT | NOT NULL | 收件人姓名 |
 | recipient_email | TEXT | NOT NULL | 收件人 Email |
 | recipient_address | TEXT | NOT NULL | 收件地址 |
-| total_amount | INTEGER | NOT NULL | 訂單總金額 |
+| subtotal | INTEGER | 可為 NULL | 商品小計（migration 新增；舊訂單回填為 total_amount） |
+| shipping_fee | INTEGER | NOT NULL DEFAULT 0 | 運費（滿 NT$500 免運，否則 NT$150） |
+| total_amount | INTEGER | NOT NULL | 訂單總金額 = subtotal + shipping_fee（即送往綠界的 TotalAmount） |
 | status | TEXT | NOT NULL DEFAULT 'pending', CHECK IN ('pending','paid','failed') | 訂單狀態 |
 | merchant_trade_no | TEXT | 可為 NULL | 綠界交易編號（由 order_no 去除連字號產生，如 `ORD20260412A1B2C`） |
 | created_at | TEXT | NOT NULL DEFAULT datetime('now') | 建立時間 |
@@ -392,7 +396,7 @@ server.js
 ├─ 2. 取得用戶購物車所有品項（JOIN products 取得即時價格與庫存）
 ├─ 3. 檢查購物車是否為空 → 400 CART_EMPTY
 ├─ 4. 檢查每個品項庫存是否充足 → 400 STOCK_INSUFFICIENT（列出所有不足商品名稱）
-├─ 5. 計算 totalAmount = Σ(price × quantity)
+├─ 5. 計算 subtotal = Σ(price × quantity)、shippingFee = calcShippingFee(subtotal)、totalAmount = subtotal + shippingFee
 ├─ 6. 生成 orderNo: ORD-YYYYMMDD-{5碼UUID}
 │
 └─ 7. 🔒 Transaction 開始

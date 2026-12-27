@@ -1,8 +1,14 @@
 const { test, expect } = require('@playwright/test');
 const { shot } = require('./helpers');
 
+async function productTotal(request) {
+  const res = await request.get('/api/products?page=1&limit=1');
+  return (await res.json()).data.pagination.total;
+}
+
 test.describe('前台瀏覽', () => {
-  test('首頁顯示 hero、本季精選與所有花藝', async ({ page }, testInfo) => {
+  test('首頁顯示 hero、本季精選與所有花藝', async ({ page, request }, testInfo) => {
+    const total = await productTotal(request); // 其他案例可能新增測試商品
     await page.goto('/');
     await expect(page.getByRole('heading', { name: '冬日的花' })).toBeVisible();
     await expect(page.getByRole('heading', { name: '花藝師這個月推薦的三束' })).toBeVisible();
@@ -11,8 +17,8 @@ test.describe('前台瀏覽', () => {
     const grid = page.locator('#products');
     await grid.scrollIntoViewIfNeeded();
     await expect(page.getByRole('heading', { name: '所有花藝' })).toBeVisible();
-    await expect(grid.locator('article')).toHaveCount(8);
-    await expect(page.getByText('看全部 8 款')).toBeVisible();
+    await expect(grid.locator('article')).toHaveCount(Math.min(total, 9));
+    await expect(page.getByText(`看全部 ${total} 款`)).toBeVisible();
     await shot(page, testInfo, 'home-full');
   });
 

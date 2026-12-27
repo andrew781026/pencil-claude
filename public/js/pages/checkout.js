@@ -10,11 +10,11 @@ createApp({
     const form = ref({ recipientName: '', recipientEmail: '', recipientAddress: '' });
     const errors = ref({});
 
-    const cartTotal = computed(function () {
-      return cartItems.value.reduce(function (sum, item) {
-        return sum + item.product.price * item.quantity;
-      }, 0);
-    });
+    // 金額以後端 GET /api/cart 的計算為準（與建立訂單時的運費規則相同）
+    const summary = ref({ total: 0, shipping_fee: 0, grand_total: 0 });
+    const cartTotal = computed(function () { return summary.value.total; });
+    const shippingFee = computed(function () { return summary.value.shipping_fee; });
+    const grandTotal = computed(function () { return summary.value.grand_total; });
 
     function validate() {
       errors.value = {};
@@ -49,6 +49,7 @@ createApp({
       try {
         const res = await apiFetch('/api/cart');
         cartItems.value = res.data.items;
+        summary.value = { total: res.data.total, shipping_fee: res.data.shipping_fee, grand_total: res.data.grand_total };
         if (cartItems.value.length === 0) {
           window.location.href = '/cart';
           return;
@@ -60,6 +61,6 @@ createApp({
       loading.value = false;
     });
 
-    return { loading, submitting, cartItems, form, errors, cartTotal, submitOrder };
+    return { loading, submitting, cartItems, form, errors, cartTotal, shippingFee, grandTotal, submitOrder };
   }
 }).mount('#app');

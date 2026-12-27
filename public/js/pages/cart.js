@@ -7,11 +7,12 @@ createApp({
     const confirmVisible = ref(false);
     const deleteItemId = ref('');
 
-    const total = computed(function () {
-      return items.value.reduce(function (sum, item) {
-        return sum + item.product.price * item.quantity;
-      }, 0);
-    });
+    // 金額一律以後端 GET /api/cart 的計算為準（運費規則在 src/utils/shipping.js）
+    const summary = ref({ total: 0, shipping_fee: 0, grand_total: 0, free_shipping_threshold: 500 });
+    const total = computed(function () { return summary.value.total; });
+    const shippingFee = computed(function () { return summary.value.shipping_fee; });
+    const grandTotal = computed(function () { return summary.value.grand_total; });
+    const threshold = computed(function () { return summary.value.free_shipping_threshold; });
 
     const itemCount = computed(function () {
       return items.value.reduce(function (sum, item) { return sum + item.quantity; }, 0);
@@ -22,11 +23,26 @@ createApp({
       return item ? item.product.name : '';
     });
 
+    function applyCart(data) {
+      items.value = data.items;
+      summary.value = {
+        total: data.total,
+        shipping_fee: data.shipping_fee,
+        grand_total: data.grand_total,
+        free_shipping_threshold: data.free_shipping_threshold
+      };
+    }
+
+    // 修改數量或移除後重新取數，確保運費與總計和後端一致
+    async function syncCart() {
+      const res = await apiFetch('/api/cart');
+      applyCart(res.data);
+    }
+
     async function loadCart() {
       loading.value = true;
       try {
-        const res = await apiFetch('/api/cart');
-        items.value = res.data.items;
+        await syncCart();
       } catch (e) {
         Notification.show('載入購物車失敗', 'error');
       } finally {
@@ -41,8 +57,7 @@ createApp({
           method: 'PATCH',
           body: JSON.stringify({ quantity: qty })
         });
-        var item = items.value.find(function (i) { return i.id === itemId; });
-        if (item) item.quantity = qty;
+        await syncCart();
       } catch (e) {
         Notification.show('更新數量失敗', 'error');
       }
@@ -57,7 +72,7 @@ createApp({
       confirmVisible.value = false;
       try {
         await apiFetch('/api/cart/' + deleteItemId.value, { method: 'DELETE' });
-        items.value = items.value.filter(function (i) { return i.id !== deleteItemId.value; });
+        await syncCart();
         CartBadge.set(items.value.length);
         Notification.show('已從購物車移除', 'success');
       } catch (e) {
@@ -78,7 +93,7 @@ createApp({
     });
 
     return {
-      items, loading, total, itemCount, deleteItemName, confirmVisible,
+      items, loading, total, shippingFee, grandTotal, threshold, itemCount, deleteItemName, confirmVisible,
       updateQuantity, confirmDelete, handleDelete, goCheckout
     };
   }

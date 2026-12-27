@@ -100,6 +100,11 @@ function buildItemName(items) {
 }
 
 function buildAioFormHtml(order, items, config) {
+  // 運費單獨列一項，讓綠界付款頁的明細與 TotalAmount 對得上
+  const itemList = order.shipping_fee > 0
+    ? [...items, { product_name: '運費', quantity: 1 }]
+    : items;
+
   const baseUrl = process.env.BASE_URL || 'http://localhost:3001';
   const cfg = config || ECPAY_CONFIG;
 
@@ -110,7 +115,7 @@ function buildAioFormHtml(order, items, config) {
     PaymentType: 'aio',
     TotalAmount: String(order.total_amount),
     TradeDesc: encodeURIComponent('花卉電商訂單'),
-    ItemName: buildItemName(items),
+    ItemName: buildItemName(itemList),
     ReturnURL: baseUrl + '/ecpay/notify',
     ClientBackURL: baseUrl + '/orders/' + order.id + '?payment=pending',
     ChoosePayment: 'ALL',

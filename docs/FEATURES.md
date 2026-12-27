@@ -7,7 +7,7 @@
 | 使用者認證 | ✅ 完成 | 註冊、登入、個人資料 |
 | 商品瀏覽 | ✅ 完成 | 公開商品列表與詳情 |
 | 購物車管理 | ✅ 完成 | 雙模式認證（JWT / Session ID） |
-| 訂單管理 | ✅ 完成 | 建立、查詢、模擬付款（運費未計入訂單金額，見「已知問題」） |
+| 訂單管理 | ✅ 完成 | 建立、查詢、模擬付款；訂單金額含運費，小計與運費分開記錄 |
 | 綠界金流串接 | ✅ 完成 | ECPay AIO 付款、QueryTradeInfo 查詢驗證 |
 | 後台商品管理 | ✅ 完成 | 商品 CRUD |
 | 後台訂單管理 | ✅ 完成 | 訂單查詢與狀態篩選 |
@@ -142,13 +142,18 @@
         }
       }
     ],
-    "total": 3360
+    "total": 3360,
+    "shipping_fee": 0,
+    "grand_total": 3360,
+    "free_shipping_threshold": 500
   }
 }
 ```
 
 **業務邏輯**：
-- total 為即時計算：`Σ(product.price × quantity)`
+- total（商品小計）為即時計算：`Σ(product.price × quantity)`
+- shipping_fee 依 `src/utils/shipping.js` 計算：小計 ≥ 500 免運，否則 150；空購物車為 0
+- grand_total = total + shipping_fee；前端購物車與結帳頁直接使用這些欄位，不自行計算運費
 - 使用 `getOwnerCondition()` 判斷查詢條件：JWT 用 `user_id`，訪客用 `session_id`
 
 ### POST /api/cart — 加入商品到購物車
@@ -239,10 +244,10 @@
 3. 從 `cart_items JOIN products` 取得購物車品項（僅查 `user_id`，不含 session）
 4. 購物車為空 → 400 CART_EMPTY
 5. 逐品項檢查庫存，不足者收集名稱 → 400「以下商品庫存不足：名稱1, 名稱2」
-6. 計算 `totalAmount = Σ(price × quantity)`
+6. 計算 `subtotal = Σ(price × quantity)`、`shippingFee = calcShippingFee(subtotal)`（滿 NT$500 免運，否則 NT$150）、`totalAmount = subtotal + shippingFee`
 7. 生成 `orderNo = ORD-YYYYMMDD-{5碼UUID大寫}`
 8. **Transaction**：INSERT order → INSERT order_items（快照名稱+價格） → UPDATE stock → DELETE cart_items
-9. 回傳 201 + 訂單詳情
+9. 回傳 201 + 訂單詳情（含 `subtotal`、`shipping_fee`、`total_amount`）
 
 **錯誤情境**：
 
@@ -323,7 +328,7 @@
 - 從 DB 讀取訂單與品項資訊
 - 訂單不存在 → 404
 - 訂單狀態非 pending → 302 重導至訂單詳情頁
-- 產生 ECPay 所需參數：MerchantID、MerchantTradeNo、MerchantTradeDate（台灣時區）、TotalAmount、ItemName（商品名稱以 `#` 連接，上限 400 bytes）等
+- 產生 ECPay 所需參數：MerchantID、MerchantTradeNo、MerchantTradeDate（台灣時區）、TotalAmount（訂單 `total_amount`，含運費）、ItemName（商品名稱以 `#` 連接，有運費時最後加一項「運費 x1」，上限 400 bytes）等
 - 計算 CheckMacValue（SHA256，ECPay 專用 URL 編碼）
 - 設定 ClientBackURL 為 `/orders/:orderId?payment=pending`（付款後瀏覽器導回）
 - 設定 ReturnURL 為 `${BASE_URL}/ecpay/notify`（本地端不會被呼叫，但為必填欄位）
@@ -507,7 +512,8 @@
 ### 共通行為
 
 - **購物車徽章**：顯示品項數（不同商品的數量），不是總件數；加入、移除後向 `/api/cart` 重新取數
-- **運費規則（僅前端顯示）**：商品小計滿 NT$ 500 免運，未滿顯示運費 NT$ 150
+- **運費規則**：商品小計滿 NT$ 500 免運，未滿收 NT$ 150。規則只定義在 `src/utils/shipping.js`；購物車、結帳頁的金額取自 `GET /api/cart`，頁尾與商品頁文案取自 `app.locals.shipping`
+- **運費單獨列出**：購物車、結帳、訂單詳情、後台訂單詳情皆分列「商品小計／運費／總計」；綠界付款明細也多列一項「運費 x1」
 - **付款結果橫幅**：由 `?payment=` 參數決定，`success` 綠、`failed` 紅、`cancel`／`pending` 黃；`pending` 且訂單仍待付款時會自動呼叫 `check-payment`
 - **訂單狀態標籤**：pending 待付款（薑黃）、paid 已付款（松綠）、failed 付款失敗（胭脂）
 - **訪客購物車**：以 localStorage 的 `flower_session_id` 識別；登入後改用會員購物車，**訪客購物車不會合併**進會員購物車
@@ -519,7 +525,6 @@
 
 | 問題 | 影響 | 位置 |
 |------|------|------|
-| 運費只在前端顯示 | 購物車與結帳頁的總計含 NT$ 150 運費，但訂單 `total_amount` 與送往綠界的金額**不含運費**，使用者實付金額比畫面少 | `views/pages/cart.ejs`、`checkout.ejs` vs `src/routes/orderRoutes.js` |
 | 登入密碼錯誤沒有錯誤提示 | `apiFetch()` 對所有 401 都整頁導向 `/login`，登入失敗的 toast 來不及顯示（E2E 以 `test.fixme` 標記） | `public/js/api.js` |
 | 訪客購物車登入後消失 | 訪客加入的品項在登入後看不到（仍存在 DB，以 session_id 歸屬） | `src/routes/cartRoutes.js`、`authRoutes.js` |
 | 綠界 ReturnURL 無對應路由 | `/ecpay/notify` 未實作；本地端以主動查詢取代，部署到公開網址時應補上 | `src/utils/ecpay.js` |

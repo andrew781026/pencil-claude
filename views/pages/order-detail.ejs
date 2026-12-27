@@ -55,9 +55,19 @@
           </tbody>
           <tfoot>
             <tr class="border-t border-line">
-              <td class="md:hidden pt-4 text-ink-soft">總計</td>
-              <td colspan="3" class="hidden md:table-cell pt-5 text-right text-ink-soft">總計</td>
-              <td class="pt-4 md:pt-5 text-right text-[22px] md:text-[28px] font-bold text-rouge tabular-nums whitespace-nowrap">NT$ {{ order.total_amount.toLocaleString() }}</td>
+              <td class="md:hidden pt-4 text-ink-soft">商品小計</td>
+              <td colspan="3" class="hidden md:table-cell pt-5 text-right text-ink-soft">商品小計</td>
+              <td class="pt-4 md:pt-5 text-right tabular-nums">NT$ {{ orderSubtotal.toLocaleString() }}</td>
+            </tr>
+            <tr>
+              <td class="md:hidden pt-2 text-ink-soft">運費</td>
+              <td colspan="3" class="hidden md:table-cell pt-2 text-right text-ink-soft">運費</td>
+              <td class="pt-2 text-right tabular-nums">{{ order.shipping_fee ? 'NT$ ' + order.shipping_fee.toLocaleString() : '免運' }}</td>
+            </tr>
+            <tr>
+              <td class="md:hidden pt-3 text-ink-soft">總計</td>
+              <td colspan="3" class="hidden md:table-cell pt-3 text-right text-ink-soft">總計</td>
+              <td class="pt-3 text-right text-[22px] md:text-[28px] font-bold text-rouge tabular-nums whitespace-nowrap">NT$ {{ order.total_amount.toLocaleString() }}</td>
             </tr>
           </tfoot>
         </table>
