@@ -37,6 +37,7 @@
 - 訂單詳情頁面（order-detail.ejs / order-detail.js）：原「付款成功/失敗」模擬按鈕改為「查詢付款狀態」與「前往付款」按鈕；從綠界導回時自動觸發付款狀態查詢
 
 ### Fixed
+- Vue CDN 未鎖定版本：前後台 layout 原本載入 `vue@3`（Vue 發新版時網站會未經測試自動換用），改為鎖定 `vue@3.5.48` 並加上 SRI `integrity`；新增 `tests/layout.test.js` 防止改回只寫大版本
 - 訪客購物車登入後消失：登入／註冊成功時依 `X-Session-Id` 把訪客購物車併入會員購物車（同商品數量相加、不超過庫存），回傳 `cart_merged`。原本訪客按「前往結帳」→ 登入後，結帳頁因購物車為空被導回購物車頁，訪客結帳流程等於中斷
 - 登入密碼錯誤看不到錯誤提示：`apiFetch()` 原本對所有 401 都整頁導向 `/login`，toast 來不及顯示；現在登入／註冊端點的 401 交給頁面顯示「Email 或密碼錯誤」，其他 API 的 401 仍視為登入失效並導向登入頁
 - Vue 掛載前閃現 `{{ }}` 與 v-if 各分支：所有頁面 `#app` 加上 `v-cloak`，`input.css` 新增 `[v-cloak] { display: none !important }`；新增 E2E `template-flash.spec.js`（攔下 Vue CDN 驗證）

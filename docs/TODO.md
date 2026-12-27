@@ -20,28 +20,7 @@
 
 ## 待辦
 
-### 1. 鎖定 Vue 的 CDN 版本（建議下一個做）
-
-- **現況**：`views/layouts/front.ejs`、`views/layouts/admin.ejs` 從 `https://unpkg.com/vue@3/dist/vue.global.prod.js` 載入 Vue，只指定大版本。
-- **風險**：Vue 3 一發布新版，網站就會自動換用，沒有經過測試；unpkg 也可能因此回傳不同快取，行為不一致。
-- **做法**：改成明確版本（例如 `vue@3.5.x` 的完整版號），可考慮加上 `integrity`（SRI）。兩個 layout 要一起改，CI 的 E2E 會驗證。
-
----
-
-## 待討論
-
-### 3. 註冊時密碼固定以 bcrypt 10 輪加密
-
-- **現況**：`src/routes/authRoutes.js` 的註冊寫死 `bcrypt.hashSync(password, 10)`，不像種子管理員帳號會依 `NODE_ENV=test` 降為 1 輪。
-- **影響**：只影響測試速度，使用者感受不到。
-- **待決定**：要不要改？若要改，輪數是否改由環境變數設定？（2026-12-27 決定先不改，之後再討論）
-
-### 4. 後台 Toast 顏色
-
-- **現況**：前台改版時，因 `public/js/notification.js`、`views/partials/notification.ejs` 前後台共用，後台的 Toast 也換成前台新色（松綠、胭脂、薑黃、靛墨）與較小圓角。後台原本是鼠尾草綠、紅、杏、灰。
-- **待決定**：保留新色，或讓後台恢復舊色？若恢復，可讓 `notification.js` 依前台或後台選用色組。
-
-### 綠界通知上線前要確認（部署時）
+### 1. 部署前：確認綠界付款通知收得到（待 PR #11 合併）
 
 - `BASE_URL` 設為 `https://<網域>`、443 port、主機不在 CDN 後方。
 - 正式環境改用專屬的 `ECPAY_MERCHANT_ID`／`ECPAY_HASH_KEY`／`ECPAY_HASH_IV`，並設 `ECPAY_ENV=production`。
@@ -49,10 +28,26 @@
 
 ---
 
+## 待討論
+
+### 1. 註冊時密碼固定以 bcrypt 10 輪加密
+
+- **現況**：`src/routes/authRoutes.js` 的註冊寫死 `bcrypt.hashSync(password, 10)`，不像種子管理員帳號會依 `NODE_ENV=test` 降為 1 輪。
+- **影響**：只影響測試速度，使用者感受不到。
+- **待決定**：要不要改？若要改，輪數是否改由環境變數設定？（2026-12-27 決定先不改，之後再討論）
+
+### 2. 後台 Toast 顏色
+
+- **現況**：前台改版時，因 `public/js/notification.js`、`views/partials/notification.ejs` 前後台共用，後台的 Toast 也換成前台新色（松綠、胭脂、薑黃、靛墨）與較小圓角。後台原本是鼠尾草綠、紅、杏、灰。
+- **待決定**：保留新色，或讓後台恢復舊色？若恢復，可讓 `notification.js` 依前台或後台選用色組。
+
+---
+
 ## 已完成
 
 | 日期 | 項目 | PR |
 |------|------|----|
+| 2026-12-27 | 鎖定 Vue CDN 版本 3.5.48 並加上 SRI | [#10](https://github.com/andrew781026/pencil-claude/pull/10) |
 | 2026-12-27 | 新增待辦清單 `docs/TODO.md` | [#9](https://github.com/andrew781026/pencil-claude/pull/9) |
 | 2026-12-27 | 登入或註冊時合併訪客購物車（訪客結帳流程恢復正常） | [#8](https://github.com/andrew781026/pencil-claude/pull/8) |
 | 2026-12-27 | 登入密碼錯誤時顯示錯誤提示（`apiFetch` 不再對登入／註冊的 401 整頁導向） | [#7](https://github.com/andrew781026/pencil-claude/pull/7) |

@@ -15,6 +15,7 @@ export default defineConfig({
         'tests/shipping.test.js',
         'tests/cartMerge.test.js',
         'tests/ecpayNotify.test.js',
+        'tests/layout.test.js',
       ],
     },
     hookTimeout: 10000,
