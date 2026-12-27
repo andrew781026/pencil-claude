@@ -9,10 +9,13 @@ module.exports = defineConfig({
   outputDir: 'e2e/results',
   fullyParallel: false,
   workers: 1, // 所有案例共用同一個 E2E 資料庫
-  retries: 0,
+  forbidOnly: !!process.env.CI, // CI 上禁止殘留 test.only
+  retries: process.env.CI ? 1 : 0,
   timeout: 30_000,
   expect: { timeout: 7_000 },
-  reporter: [['list'], ['html', { outputFolder: 'e2e/report', open: 'never' }]],
+  reporter: process.env.CI
+    ? [['github'], ['list'], ['html', { outputFolder: 'e2e/report', open: 'never' }]]
+    : [['list'], ['html', { outputFolder: 'e2e/report', open: 'never' }]],
   use: {
     baseURL: BASE_URL,
     video: 'on',

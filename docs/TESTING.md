@@ -307,6 +307,21 @@ npx playwright test e2e/cart.spec.js --project=desktop   # 只跑單一檔案／
 
 以上目錄皆已列入 `.gitignore`。
 
+### CI（GitHub Actions）
+
+`.github/workflows/ci.yml` 在以下時機自動執行：對 `main` 開的 PR、推上 `main`、手動觸發（Actions 頁面的 Run workflow）。
+
+| Job | 內容 |
+|-----|------|
+| `API 測試（Vitest）` | `npm ci` → `npm run css:build` → `npm test`（`JWT_SECRET`、`NODE_ENV=test` 由 workflow 提供；`DB_PATH` 指向 `.ci/`，不用專案資料庫） |
+| `E2E 測試（Playwright）` | `npm ci` → 安裝 Chromium（依 Playwright 版本快取）與中文字型 → `npm run test:e2e` |
+
+- CI 上 Playwright 會：失敗重試 1 次、禁止殘留 `test.only`、以 `github` reporter 在 PR 上標註失敗位置
+- 每次執行（含失敗）都會上傳兩個 artifact，保留 14 天：
+  - `e2e-report`：HTML 報告，下載解壓後開 `index.html`
+  - `e2e-results`：每個案例的 `video.webm` 與逐步截圖
+- 下載位置：PR 的 Checks → 點該次 CI → 頁面底部 Artifacts；或 `gh run download <run-id>`
+
 ### 已知問題（`test.fixme`）
 
 - 登入時密碼錯誤看不到錯誤提示：`public/js/api.js` 對所有 401 回應都整頁導向 `/login`，錯誤 toast 來不及顯示。修正後移除 `e2e/auth.spec.js` 中的 `test.fixme` 即可。

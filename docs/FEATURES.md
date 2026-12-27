@@ -15,6 +15,7 @@
 | 後台頁面 | ✅ 完成 | EJS + Tailwind CSS |
 | 測試 | ✅ 完成 | API：Vitest + supertest，6 個測試檔案；E2E：Playwright，6 個 spec × desktop／mobile，錄影＋截圖 |
 | API 文件 | ✅ 完成 | Swagger/OpenAPI 生成 |
+| CI | ✅ 完成 | GitHub Actions：PR 與 main 自動跑 API 測試、E2E，上傳報告與錄影 |
 
 ---
 
