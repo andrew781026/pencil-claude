@@ -19,6 +19,7 @@ npm run openapi        # 從 JSDoc 生成 openapi.json
 - 訂單建立使用 `db.transaction()` 原子操作：建立訂單 → 寫入品項快照 → 扣庫存 → 清空購物車
 - 資料庫為 SQLite（better-sqlite3 同步 API），WAL 模式，foreign keys 啟用
 - 功能開發使用 docs/plans/ 記錄計畫；完成後移至 docs/plans/archive/
+- 禁止直接在 main 上 commit 或 push；每次修改都開新分支（如 `feat/…`、`fix/…`、`test/…`、`docs/…`），推上後以 PR 送審，審核通過才合併
 
 ## 詳細文件
 - ./docs/README.md — 項目介紹與快速開始
