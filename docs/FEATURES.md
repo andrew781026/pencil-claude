@@ -535,7 +535,6 @@
 
 | 問題 | 影響 | 位置 |
 |------|------|------|
-| 登入密碼錯誤沒有錯誤提示 | `apiFetch()` 對所有 401 都整頁導向 `/login`，登入失敗的 toast 來不及顯示（E2E 以 `test.fixme` 標記） | `public/js/api.js` |
 | 訪客購物車登入後消失 | 訪客加入的品項在登入後看不到（仍存在 DB，以 session_id 歸屬） | `src/routes/cartRoutes.js`、`authRoutes.js` |
 | 綠界 ReturnURL 無對應路由 | `/ecpay/notify` 未實作；本地端以主動查詢取代，部署到公開網址時應補上 | `src/utils/ecpay.js` |
 | 註冊固定 bcrypt 10 rounds | 不受 `NODE_ENV=test` 影響，測試較慢 | `src/routes/authRoutes.js` |
