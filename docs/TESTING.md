@@ -287,7 +287,7 @@ npx playwright test e2e/cart.spec.js --project=desktop   # 只跑單一檔案／
 | 檔案 | 涵蓋 |
 |------|------|
 | `e2e/storefront.spec.js` | 首頁 hero／精選／8 款商品、進入商品詳情與數量步進器、商品不存在、404 |
-| `e2e/auth.spec.js` | 註冊欄位驗證、註冊後頁首切換與登出、既有帳號登入、密碼錯誤 |
+| `e2e/auth.spec.js` | 註冊欄位驗證、註冊後頁首切換與登出、既有帳號登入、密碼錯誤留在原頁顯示提示、登入失效時導向登入頁 |
 | `e2e/cart.spec.js` | 訪客加入購物車與徽章、調整數量與免運進度、移除確認 modal、未登入結帳導向登入 |
 | `e2e/checkout.spec.js` | 登入 → 結帳表單驗證 → 建立訂單 → 導向綠界 → 我的訂單／訂單詳情出現待付款；未滿免運門檻時運費單獨列出並計入購物車、結帳、綠界與訂單金額 |
 | `e2e/order-result.spec.js` | 付款成功、付款失敗、結果未回傳時自動查詢並可重新確認、不能看別人的訂單 |
@@ -331,7 +331,3 @@ npx playwright test e2e/cart.spec.js --project=desktop   # 只跑單一檔案／
   - `e2e-report`：HTML 報告，下載解壓後開 `index.html`
   - `e2e-results`：每個案例的 `video.webm` 與逐步截圖
 - 下載位置：PR 的 Checks → 點該次 CI → 頁面底部 Artifacts；或 `gh run download <run-id>`
-
-### 已知問題（`test.fixme`）
-
-- 登入時密碼錯誤看不到錯誤提示：`public/js/api.js` 對所有 401 回應都整頁導向 `/login`，錯誤 toast 來不及顯示。修正後移除 `e2e/auth.spec.js` 中的 `test.fixme` 即可。

@@ -57,18 +57,14 @@ test.describe('登入與註冊', () => {
 
     await page.locator('#login-email').fill(user.email);
     await page.locator('#login-password').fill('wrong-password');
-    const reloaded = page.waitForEvent('load');
     await page.locator('form').getByRole('button', { name: '登入' }).click();
-    await reloaded;
-    await waitForVue(page);
-    // 目前 apiFetch 遇 401 會整頁導回 /login，錯誤 toast 來不及顯示（見下方 fixme 案例）
-    await page.waitForLoadState('load');
-    await expect(page).toHaveURL(/\/login/);
-    await expect(page.getByRole('heading', { name: '歡迎回來' })).toBeVisible();
+    // 密碼錯誤：留在原頁顯示錯誤提示，已填的 Email 不會被清掉
+    await expect(toast(page, 'Email 或密碼錯誤')).toBeVisible();
+    await expect(page).toHaveURL(/\/login$/);
+    await expect(page.locator('#login-email')).toHaveValue(user.email);
     expect(await page.evaluate(() => localStorage.getItem('flower_token'))).toBeNull();
     await shot(page, testInfo, 'login-wrong-password');
 
-    await page.locator('#login-email').fill(user.email);
     await page.locator('#login-password').fill(user.password);
     await page.locator('form').getByRole('button', { name: '登入' }).click();
     await expect(page).toHaveURL(/\/$/);
@@ -77,15 +73,19 @@ test.describe('登入與註冊', () => {
     await shot(page, testInfo, 'login-success');
   });
 
-  // 已知問題：public/js/api.js 對所有 401 都整頁導向 /login，登入密碼錯誤時看不到錯誤提示。
-  // 修正後移除 fixme 即可。
-  test.fixme('密碼錯誤時顯示錯誤 toast', async ({ page, request }) => {
-    const user = await registerViaApi(request, '提示測試');
-    await page.goto('/login');
+  test('登入狀態失效時，開需登入的頁面仍會導向登入頁', async ({ page }, testInfo) => {
+    // 模擬 token 過期或被竄改：API 回 401 時應清除登入狀態並導向 /login
+    await page.addInitScript(() => {
+      if (sessionStorage.getItem('seeded')) return; // 只在第一次載入寫入，導向後不再寫回
+      sessionStorage.setItem('seeded', '1');
+      localStorage.setItem('flower_token', 'expired-or-invalid-token');
+      localStorage.setItem('flower_user', JSON.stringify({ id: 'x', name: '過期使用者', role: 'user' }));
+    });
+    await page.goto('/orders');
+    await expect(page).toHaveURL(/\/login/);
     await waitForVue(page);
-    await page.locator('#login-email').fill(user.email);
-    await page.locator('#login-password').fill('wrong-password');
-    await page.locator('form').getByRole('button', { name: '登入' }).click();
-    await expect(page.locator('#notification-toast')).toBeVisible();
+    await expect(page.getByRole('heading', { name: '歡迎回來' })).toBeVisible();
+    expect(await page.evaluate(() => localStorage.getItem('flower_token'))).toBeNull();
+    await shot(page, testInfo, 'expired-session-redirect');
   });
 });

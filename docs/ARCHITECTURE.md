@@ -220,7 +220,7 @@ server.js
 | 物件 / 函式 | 檔案 | 說明 |
 |-------------|------|------|
 | `Auth` | `auth.js` | token／使用者存於 localStorage（`flower_token`、`flower_user`）；訪客 ID 存 `flower_session_id`；`requireAuth()` 未登入導向 `/login?redirect=…`；`requireAdmin()` 非管理員導向 `/login` |
-| `apiFetch(url, options)` | `api.js` | 自動帶 `Authorization` 或 `X-Session-Id`；**任何 401 都會清除登入狀態並整頁導向 `/login`**；非 2xx 拋出 `{ status, data }` |
+| `apiFetch(url, options)` | `api.js` | 自動帶 `Authorization` 或 `X-Session-Id`；401 時，若是 `/api/auth/login`、`/api/auth/register`（帳密錯誤）照一般錯誤拋出，讓頁面顯示訊息；其他 API 的 401 視為登入失效，清除登入狀態並整頁導向 `/login`；非 2xx 拋出 `{ status, data }` |
 | `Notification.show(msg, type)` | `notification.js` | Toast，type 為 success／error／warning／info，3 秒後淡出 |
 | `CartBadge.set(n)` / `refresh()` | `header-init.js` | 更新桌機與手機兩個購物車徽章（`[data-cart-badge]`），數字為**品項數**而非件數 |
 
