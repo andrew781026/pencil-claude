@@ -26,6 +26,7 @@
 - `CartBadge`（header-init.js）：桌機與手機兩個購物車徽章共用，加入或移除後向 `/api/cart` 重新取數
 
 ### Changed
+- Toast 顏色改由主題控制：`<body data-theme>` 選色組，`input.css` 定義 `--toast-*` 變數；後台恢復鼠尾草綠／紅／杏／灰與較大圓角，前台維持松綠／胭脂／薑黃／靛墨
 - `POST /api/orders/:id/check-payment` 改為只更新 pending 訂單，並記錄綠界交易編號與付款時間（與 ReturnURL 一致）
 - 文件全面更新：README（E2E 指令、開發流程）、ARCHITECTURE（目錄結構、前端架構、ECPay ReturnURL 說明）、DEVELOPMENT（前端規範、色票、Git 分支與 PR 流程、環境變數修正）、FEATURES（前台頁面行為、已知問題）、TESTING（JWT_SECRET 與獨立資料庫）
 - `docs/plans/archive/` 計畫檔依 `YYYY-MM-DD-<name>.md` 規範重新命名

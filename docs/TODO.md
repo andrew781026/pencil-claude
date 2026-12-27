@@ -14,7 +14,7 @@
 
 | 項目 | PR | 狀態 |
 |------|----|------|
-| — | — | 目前沒有待審核的 PR |
+| Toast 顏色改由主題（`data-theme`）控制，後台恢復舊色 | [#13](https://github.com/andrew781026/pencil-claude/pull/13) | 等 CI 與審核 |
 
 ---
 
@@ -36,17 +36,13 @@
 - **影響**：只影響測試速度，使用者感受不到。
 - **待決定**：要不要改？若要改，輪數是否改由環境變數設定？（2026-12-27 決定先不改，之後再討論）
 
-### 2. 後台 Toast 顏色
-
-- **現況**：前台改版時，因 `public/js/notification.js`、`views/partials/notification.ejs` 前後台共用，後台的 Toast 也換成前台新色（松綠、胭脂、薑黃、靛墨）與較小圓角。後台原本是鼠尾草綠、紅、杏、灰。
-- **待決定**：保留新色，或讓後台恢復舊色？若恢復，可讓 `notification.js` 依前台或後台選用色組。
-
 ---
 
 ## 已完成
 
 | 日期 | 項目 | PR |
 |------|------|----|
+| 2026-12-27 | 同步 TODO（PR #10、#11 合併後） | [#12](https://github.com/andrew781026/pencil-claude/pull/12) |
 | 2026-12-27 | 綠界付款結果通知 `POST /ecpay/notify`（ReturnURL），訂單記錄綠界交易編號與付款時間 | [#11](https://github.com/andrew781026/pencil-claude/pull/11) |
 | 2026-12-27 | 鎖定 Vue CDN 版本 3.5.48 並加上 SRI | [#10](https://github.com/andrew781026/pencil-claude/pull/10) |
 | 2026-12-27 | 新增待辦清單 `docs/TODO.md` | [#9](https://github.com/andrew781026/pencil-claude/pull/9) |

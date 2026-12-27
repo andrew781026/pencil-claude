@@ -225,10 +225,10 @@ server.js
 |-------------|------|------|
 | `Auth` | `auth.js` | token／使用者存於 localStorage（`flower_token`、`flower_user`）；訪客 ID 存 `flower_session_id`；`requireAuth()` 未登入導向 `/login?redirect=…`；`requireAdmin()` 非管理員導向 `/login` |
 | `apiFetch(url, options)` | `api.js` | 自動帶 `Authorization` 或 `X-Session-Id`；401 時，若是 `/api/auth/login`、`/api/auth/register`（帳密錯誤）照一般錯誤拋出，讓頁面顯示訊息；其他 API 的 401 視為登入失效，清除登入狀態並整頁導向 `/login`；非 2xx 拋出 `{ status, data }` |
-| `Notification.show(msg, type)` | `notification.js` | Toast，type 為 success／error／warning／info，3 秒後淡出 |
+| `Notification.show(msg, type)` | `notification.js` | Toast，type 為 success／error／warning／info（寫入 `data-type`），3 秒後淡出；顏色由 `<body data-theme>` 對應的 `--toast-*` 變數決定 |
 | `CartBadge.set(n)` / `refresh()` | `header-init.js` | 更新桌機與手機兩個購物車徽章（`[data-cart-badge]`），數字為**品項數**而非件數 |
 
-- **樣式**：Tailwind CSS v4（CSS-first `@theme`）。前台使用「直排花曆」色票（`paper`、`ink`、`rouge`、`pine`、`turmeric`、`line`…）與 `font-display`（霞鶩文楷 TC）；後台沿用舊色票（rose／cream／sage…）。body 預設樣式放在 `@layer base`，前台 utility 才能覆蓋。
+- **樣式**：Tailwind CSS v4（CSS-first `@theme`）。前台使用「直排花曆」色票（`paper`、`ink`、`rouge`、`pine`、`turmeric`、`line`…）與 `font-display`（霞鶩文楷 TC）；後台沿用舊色票（rose／cream／sage…）。body 預設樣式放在 `@layer base`，前台 utility 才能覆蓋。共用元件（目前為 Toast）的色組由 `<body data-theme="storefront|admin">` 切換，變數定義在 `input.css`。
 - **Splash 與首次進站開場**（僅前台）：
   - `splash.ejs` 為伺服器直出的固定覆蓋層（z-90），延遲 300ms 才淡入，快速載入時看不到；`splash.js` 偵測 `#app[data-v-app]` 後淡出移除，Vue 載入失敗時 8 秒後也會移除
   - `intro.ejs` 只在首頁渲染（`pageRoutes` 傳 `showIntro: true`），預設 hidden；緊接的 inline script 在第一次繪製前讀 `localStorage.flower_intro_seen` 決定是否顯示（z-95，蓋過 Splash），顯示時 `<html>` 加 `intro-open` 鎖捲動
