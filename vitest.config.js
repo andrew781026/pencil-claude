@@ -13,6 +13,7 @@ export default defineConfig({
         'tests/adminProducts.test.js',
         'tests/adminOrders.test.js',
         'tests/shipping.test.js',
+        'tests/cartMerge.test.js',
       ],
     },
     hookTimeout: 10000,
