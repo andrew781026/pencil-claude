@@ -7,13 +7,13 @@
 | 使用者認證 | ✅ 完成 | 註冊、登入、個人資料 |
 | 商品瀏覽 | ✅ 完成 | 公開商品列表與詳情 |
 | 購物車管理 | ✅ 完成 | 雙模式認證（JWT / Session ID） |
-| 訂單管理 | ✅ 完成 | 建立、查詢、模擬付款 |
+| 訂單管理 | ✅ 完成 | 建立、查詢、模擬付款（運費未計入訂單金額，見「已知問題」） |
 | 綠界金流串接 | ✅ 完成 | ECPay AIO 付款、QueryTradeInfo 查詢驗證 |
 | 後台商品管理 | ✅ 完成 | 商品 CRUD |
 | 後台訂單管理 | ✅ 完成 | 訂單查詢與狀態篩選 |
 | 前台頁面 | ✅ 完成 | EJS + Tailwind CSS；「直排花曆」設計，設計稿見 `design/storefront.pen` |
 | 後台頁面 | ✅ 完成 | EJS + Tailwind CSS |
-| 測試 | ✅ 完成 | Vitest + supertest，6 個測試檔案 |
+| 測試 | ✅ 完成 | API：Vitest + supertest，6 個測試檔案；E2E：Playwright，6 個 spec × desktop／mobile，錄影＋截圖 |
 | API 文件 | ✅ 完成 | Swagger/OpenAPI 生成 |
 
 ---
@@ -309,7 +309,7 @@
   → Server 產生 ECPay 參數 + CheckMacValue → 回傳自動送出 HTML 表單
   → 瀏覽器 POST 至綠界付款頁 → 使用者完成付款
   → 綠界透過 ClientBackURL 導回 /orders/:orderId?payment=pending
-  → 使用者點擊「查詢付款狀態」或頁面自動觸發查詢
+  → 頁面自動觸發查詢，或使用者點擊「重新確認付款狀態」
   → POST /api/orders/:id/check-payment → Server 呼叫 QueryTradeInfo API
   → 驗證成功則更新訂單狀態為 paid
 ```
@@ -485,3 +485,41 @@
 | 狀態碼 | 錯誤碼 | 情境 |
 |--------|--------|------|
 | 404 | NOT_FOUND | 訂單不存在 |
+
+---
+
+## 前台頁面
+
+設計方向「直排花曆」，設計稿 `design/storefront.pen`。所有頁面支援桌機與手機寬度（手機版頁首為購物車圖示＋漢堡選單）。
+
+| 路徑 | 頁面 | 登入 | 主要行為 |
+|------|------|------|----------|
+| `/` | 首頁 | 否 | 直排 hero、本季精選（取前 3 款）、品牌段落、所有花藝網格（每頁 9 款，超過一頁才顯示分頁）、顧客評語；桌機卡片可直接加入購物車 |
+| `/products/:id` | 商品詳情 | 否 | 數量步進器（1 ～ 庫存上限）、加入購物車、庫存 0 顯示「已售完」；ID 不存在顯示「找不到這款花」 |
+| `/cart` | 購物車 | 否 | 免運進度條、調整數量、移除前跳確認 modal；訪客按「前往結帳」導向 `/login?redirect=/checkout` |
+| `/checkout` | 結帳 | 是 | 三步驟指示、收件人姓名／Email／地址必填驗證；送出後建立訂單並導向 `/ecpay/payment/:id` |
+| `/login` | 登入／註冊 | 否 | 底線式分頁切換；註冊密碼至少 6 字元；成功後導向 `redirect` 參數或首頁 |
+| `/orders` | 我的訂單 | 是 | 訂單編號、下單時間（UTC 轉當地時間，至分鐘）、金額、狀態標籤 |
+| `/orders/:id` | 訂單詳情 | 是 | 品項表、收件資訊；待付款時顯示「前往綠界付款」與「重新確認付款狀態」；他人訂單顯示「找不到這筆訂單」 |
+| 其他 | 404 | 否 | 直排「此頁已謝」，HTTP 404 |
+
+### 共通行為
+
+- **購物車徽章**：顯示品項數（不同商品的數量），不是總件數；加入、移除後向 `/api/cart` 重新取數
+- **運費規則（僅前端顯示）**：商品小計滿 NT$ 500 免運，未滿顯示運費 NT$ 150
+- **付款結果橫幅**：由 `?payment=` 參數決定，`success` 綠、`failed` 紅、`cancel`／`pending` 黃；`pending` 且訂單仍待付款時會自動呼叫 `check-payment`
+- **訂單狀態標籤**：pending 待付款（薑黃）、paid 已付款（松綠）、failed 付款失敗（胭脂）
+- **訪客購物車**：以 localStorage 的 `flower_session_id` 識別；登入後改用會員購物車，**訪客購物車不會合併**進會員購物車
+- **無障礙**：鍵盤 focus 顯示胭脂色外框；Toast 為 `role="status"`；系統開啟「減少動態效果」時 hero 不做逐字淡入
+
+---
+
+## 已知問題
+
+| 問題 | 影響 | 位置 |
+|------|------|------|
+| 運費只在前端顯示 | 購物車與結帳頁的總計含 NT$ 150 運費，但訂單 `total_amount` 與送往綠界的金額**不含運費**，使用者實付金額比畫面少 | `views/pages/cart.ejs`、`checkout.ejs` vs `src/routes/orderRoutes.js` |
+| 登入密碼錯誤沒有錯誤提示 | `apiFetch()` 對所有 401 都整頁導向 `/login`，登入失敗的 toast 來不及顯示（E2E 以 `test.fixme` 標記） | `public/js/api.js` |
+| 訪客購物車登入後消失 | 訪客加入的品項在登入後看不到（仍存在 DB，以 session_id 歸屬） | `src/routes/cartRoutes.js`、`authRoutes.js` |
+| 綠界 ReturnURL 無對應路由 | `/ecpay/notify` 未實作；本地端以主動查詢取代，部署到公開網址時應補上 | `src/utils/ecpay.js` |
+| 註冊固定 bcrypt 10 rounds | 不受 `NODE_ENV=test` 影響，測試較慢 | `src/routes/authRoutes.js` |

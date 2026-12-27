@@ -6,12 +6,16 @@
 |------|------|
 | [Vitest](https://vitest.dev/) | 測試執行器（相容 Jest API） |
 | [supertest](https://github.com/ladjs/supertest) | HTTP 請求測試（直接對 Express app 發請求，不啟動伺服器） |
+| [Playwright](https://playwright.dev/) | E2E 瀏覽器測試（見下方「E2E 測試」） |
 
 ## 執行指令
 
 ```bash
-# 執行全部測試
+# 執行全部 API 測試（需要 JWT_SECRET，見「常見陷阱」）
 npm run test
+
+# 沒有 .env 時可臨時指定
+JWT_SECRET=test-secret npm test
 
 # 等同於
 npx vitest run
@@ -37,6 +41,7 @@ export default defineConfig({
       ],
     },
     hookTimeout: 10000,     // beforeAll/afterAll 等 hook 的逾時時間（10 秒）
+    include: ['tests/**/*.test.js'], // 只收 API 測試，避免撿到 e2e/*.spec.js
   },
 });
 ```
@@ -240,7 +245,19 @@ it('should work with session ID', async () => {
 
 目前測試未實作資料清理。每次完整測試運行會累積測試資料在 `database.sqlite` 中。這通常不影響測試結果（因為使用唯一識別碼），但長期可能使測試資料庫膨脹。
 
-### 6. supertest 直接使用 app
+### 6. 必須設定 JWT_SECRET
+
+`.env` 不進版控。新 clone 的專案若沒有 `.env`，`JWT_SECRET` 為空，所有需要簽發或驗證 token 的測試都會回 500。先 `cp .env.example .env`，或以 `JWT_SECRET=test-secret npm test` 執行。
+
+### 7. API 測試使用開發資料庫
+
+Vitest 直接 `require('../app')`，資料寫入專案根目錄的 `database.sqlite`（與開發共用）。若不想污染開發資料，可指定獨立檔案：
+
+```bash
+DB_PATH=/tmp/api-test.sqlite JWT_SECRET=test-secret npm test
+```
+
+### 8. supertest 直接使用 app
 
 測試透過 `request(app)` 直接對 Express 實例發送請求，不會啟動實際 HTTP 伺服器。這意味著：
 - 不需要管理埠號衝突

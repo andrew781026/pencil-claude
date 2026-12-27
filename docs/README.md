@@ -19,6 +19,9 @@
 | API 文件 | swagger-jsdoc | ^6.2.8 |
 | 測試框架 | Vitest | ^2.1.9 |
 | HTTP 測試 | supertest | ^7.2.2 |
+| E2E 測試 | Playwright（@playwright/test） | ^1.66.1 |
+| 前端互動 | Vue 3（CDN，in-DOM template） | 3.x |
+| 設計稿 | Pencil（`design/storefront.pen`） | — |
 
 ## 快速開始
 
@@ -39,7 +42,9 @@ npm run dev:server   # 啟動 Express 伺服器
 npm run dev:css      # Tailwind CSS watch 模式
 
 # 5. 執行測試
-npm run test
+npm run test                     # API 測試（Vitest）
+npx playwright install chromium  # E2E 首次執行前安裝瀏覽器
+npm run test:e2e                 # E2E 測試（Playwright，錄影＋截圖）
 
 # 6. 生成 OpenAPI 文件
 npm run openapi
@@ -61,8 +66,15 @@ npm run openapi
 | `npm run dev:server` | 僅啟動伺服器 |
 | `npm run dev:css` | Tailwind CSS watch 模式 |
 | `npm run css:build` | 編譯並壓縮 CSS |
-| `npm run test` | 執行全部測試 |
+| `npm run test` | 執行 API 測試（Vitest） |
+| `npm run test:e2e` | 執行 E2E 測試（Playwright，desktop + mobile，錄影＋截圖） |
+| `npm run test:e2e:report` | 開啟 E2E HTML 報告 |
 | `npm run openapi` | 生成 openapi.json |
+
+## 開發流程
+
+- **不可直接在 `main` commit／push**（GitHub 已開分支保護）。每次修改開新分支，推上後開 PR 送審，審核通過才合併。詳見 [DEVELOPMENT.md](./DEVELOPMENT.md#git-分支與-pr-流程)。
+- 功能開發先在 `docs/plans/` 寫計畫，完成後移至 `docs/plans/archive/`，並更新 `FEATURES.md`、`CHANGELOG.md`。
 
 ## 文件索引
 

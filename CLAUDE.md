@@ -10,6 +10,7 @@ npm run dev:server     # 僅啟動伺服器（不編譯 CSS）
 npm run dev:css        # Tailwind CSS watch 模式
 npm run css:build      # 編譯並壓縮 CSS
 npm run test           # 執行測試（vitest run，循序執行）
+npm run test:e2e       # E2E 測試（Playwright，desktop + mobile，錄影＋截圖）
 npm run openapi        # 從 JSDoc 生成 openapi.json
 ```
 

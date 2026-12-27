@@ -7,6 +7,7 @@
 | 檔案名稱（路由） | camelCase | `authRoutes.js`, `adminProductRoutes.js` |
 | 檔案名稱（middleware） | camelCase | `authMiddleware.js`, `errorHandler.js` |
 | 檔案名稱（測試） | camelCase + `.test.js` | `auth.test.js`, `adminOrders.test.js` |
+| 檔案名稱（E2E） | kebab-case + `.spec.js` | `order-result.spec.js`, `checkout.spec.js` |
 | 檔案名稱（前端 JS） | kebab-case | `header-init.js`, `admin-products.js` |
 | 檔案名稱（EJS 模板） | kebab-case | `product-detail.ejs`, `order-detail.ejs` |
 | 資料庫表名 | snake_case（複數） | `users`, `cart_items`, `order_items` |
@@ -38,7 +39,7 @@ module.exports = db;
 
 注意事項：
 - `vitest.config.js` 使用 ESM（`import`），因為 Vitest 要求
-- 測試檔案（`tests/*.test.js`）使用 CommonJS
+- 測試檔案（`tests/*.test.js`）與 E2E（`e2e/*.spec.js`、`playwright.config.js`）使用 CommonJS
 - 前端 JS（`public/js/`）在瀏覽器中以 `<script>` 載入，使用全域變數模式
 
 ## 新增 API 端點步驟
@@ -96,6 +97,7 @@ router.get('/profile', authMiddleware, (req, res) => { ... });
 
 6. **撰寫測試**：在 `tests/` 下新增對應測試檔案
 7. **更新 vitest.config.js**：在 `sequence.files` 中加入新測試檔案（注意順序依賴）
+8. **若影響前台流程**：補上或更新 `e2e/*.spec.js`，執行 `npm run test:e2e`
 
 ## 新增 Middleware 步驟
 
@@ -150,11 +152,61 @@ CREATE TABLE IF NOT EXISTS your_table (
 | `FRONTEND_URL` | CORS 允許來源 | 選填 | `http://localhost:3001`（app.js fallback） |
 | `ADMIN_EMAIL` | 種子管理員信箱 | 選填 | `admin@hexschool.com` |
 | `ADMIN_PASSWORD` | 種子管理員密碼 | 選填 | `12345678` |
-| `NODE_ENV` | 執行環境 | 選填 | 無（影響 bcrypt salt rounds：`test` → 1，其他 → 10） |
-| `ECPAY_MERCHANT_ID` | 綠界商店代號 | 選填（目前未使用） | `3002607` |
-| `ECPAY_HASH_KEY` | 綠界 HashKey | 選填（目前未使用） | — |
-| `ECPAY_HASH_IV` | 綠界 HashIV | 選填（目前未使用） | — |
-| `ECPAY_ENV` | 綠界環境 | 選填（目前未使用） | `staging` |
+| `NODE_ENV` | 執行環境 | 選填 | 無（影響種子 admin 的 bcrypt salt rounds：`test` → 1，其他 → 10） |
+| `DB_PATH` | SQLite 檔案路徑 | 選填 | 專案根目錄 `database.sqlite`（E2E 用 `e2e/.tmp/e2e.sqlite`） |
+| `ECPAY_MERCHANT_ID` | 綠界商店代號 | 選填 | `3002607`（綠界測試特店） |
+| `ECPAY_HASH_KEY` | 綠界 HashKey | 選填 | 測試特店金鑰（見 `src/utils/ecpay.js`） |
+| `ECPAY_HASH_IV` | 綠界 HashIV | 選填 | 測試特店向量（見 `src/utils/ecpay.js`） |
+| `ECPAY_ENV` | 綠界環境：`staging` 或 `production` | 選填 | `staging` |
+
+> `BASE_URL` 也用於組綠界的 `ReturnURL`、`ClientBackURL`，需為瀏覽器可開啟的網址。
+
+## 前端開發規範
+
+### 新增前台頁面步驟
+
+1. 在 `src/routes/pageRoutes.js` 加路由，呼叫 `renderFront(res, '<page>', { title, pageScript: '<page>' })`（後台用 `renderAdmin`）
+2. 在 `views/pages/` 新增 EJS，最外層為 `<div id="app">`；需要傳給前端的值放 `data-*` 屬性
+3. 在 `public/js/pages/` 新增同名腳本，以 `Vue.createApp(...).mount('#app')` 掛載；需登入的頁面開頭呼叫 `Auth.requireAuth()`
+4. API 一律用 `apiFetch()`，提示用 `Notification.show()`，影響購物車數量時呼叫 `CartBadge.refresh()`
+5. 補上 E2E 案例
+
+### 樣式規則
+
+- **Tailwind class 必須是完整字面字串**：Tailwind v4 會掃描原始碼產生 CSS，JS 內不可用字串拼接 class（如 `'bg-' + color`），要寫成 `{ success: 'bg-pine text-white' }` 這類完整字串
+- **前台色票與字型**（定義於 `public/css/input.css` 的 `@theme`）：
+
+| token | 色碼 | 用途 |
+|-------|------|------|
+| `paper` | #F4F5F0 | 頁底 |
+| `ink` / `ink-soft` / `ink-muted` | #1F2B3A / #4A5563 / #7C8590 | 主文字與按鈕、次要文字、輔助文字 |
+| `rouge` / `rouge-dark` | #B23A55 / #962D46 | 唯一強調色：價格、CTA hover、錯誤 |
+| `pine` | #3F6B5A | 成功、已付款 |
+| `turmeric` | #B7791F | 待付款、警示 |
+| `line` | #D8DBD2 | 分隔線、輸入框邊 |
+
+- 標題用 `font-display`（霞鶩文楷 TC），內文用預設 `font-sans`（Noto Sans TC），金額加 `tabular-nums`
+- 中文直排標題用 `vertical` utility（`writing-mode: vertical-rl`），只用於首頁 hero、品牌段、登入、購物車空狀態、404
+- 圓角：圖片 2px、按鈕與輸入框 `rounded-md`、彈窗 10px；卡片不加陰影
+- 後台沿用舊色票（rose／cream／sage…），**不要在後台頁面使用前台 token**；修改前後台共用檔（`head.ejs`、`notification.*`、`api.js`、`auth.js`）時要一併檢查後台
+- 設計稿在 `design/storefront.pen`（以 Pencil 開啟），改版前先改稿
+
+## Git 分支與 PR 流程
+
+- **禁止直接在 `main` commit 或 push**。GitHub 已對 `main` 開啟分支保護：必須經 PR 合併，管理員也不例外，且禁止 force push 與刪除
+- 每次修改從最新的 `main` 開新分支：
+
+| 前綴 | 用途 | 範例 |
+|------|------|------|
+| `feat/` | 新功能 | `feat/wishlist` |
+| `fix/` | 修正錯誤 | `fix/login-401-toast` |
+| `test/` | 測試 | `test/e2e-checkout` |
+| `docs/` | 文件 | `docs/update-md` |
+| `chore/` | 設定、依賴、雜項 | `chore/bump-playwright` |
+
+- Commit 訊息採 Conventional Commits 風格：`<type>: <中文摘要>`，例如 `fix: 登入密碼錯誤時顯示錯誤提示`
+- 推上分支後以 `gh pr create` 開 PR，說明改了什麼、如何驗證；合併前 `npm test` 與 `npm run test:e2e` 應全過
+- 合併後：`git checkout main && git pull`，刪除已合併的分支
 
 ## JSDoc / OpenAPI 格式說明
 
@@ -214,7 +266,7 @@ CREATE TABLE IF NOT EXISTS your_table (
 
 ## 計畫歸檔流程
 
-1. 計畫檔案命名格式：`YYYY-MM-DD-<feature-name>.md`
+1. 計畫檔案命名格式：`YYYY-MM-DD-<feature-name>.md`（日期為計畫建立日）
 2. 計畫文件結構：User Story → Spec → Tasks
 3. 功能完成後：移至 `docs/plans/archive/`
 4. 更新 `docs/FEATURES.md` 和 `docs/CHANGELOG.md`
