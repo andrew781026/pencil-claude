@@ -14,7 +14,7 @@
 
 | 項目 | PR | 狀態 |
 |------|----|------|
-| 綠界付款結果通知 `POST /ecpay/notify`（ReturnURL） | 見 `feat/ecpay-notify` 分支的 PR | CI 通過後等審核合併 |
+| 綠界付款結果通知 `POST /ecpay/notify`（ReturnURL） | [#11](https://github.com/andrew781026/pencil-claude/pull/11) | CI 通過後等審核合併 |
 
 ---
 
