@@ -5,14 +5,9 @@ const Notification = {
     const el = document.getElementById('notification-toast');
     if (!el) return;
 
-    const colors = {
-      success: 'bg-pine text-white',
-      error: 'bg-rouge text-white',
-      warning: 'bg-turmeric text-white',
-      info: 'bg-ink text-white'
-    };
-
-    el.className = 'fixed top-20 right-4 z-[100] px-[18px] py-3 rounded-md text-sm shadow-[0_6px_20px_rgba(31,43,58,0.19)] transition-opacity duration-300 ' + (colors[type] || colors.info);
+    // 顏色由 CSS 主題決定（input.css 的 --toast-*，依 <body data-theme>）
+    const types = ['success', 'error', 'warning', 'info'];
+    el.dataset.type = types.includes(type) ? type : 'info';
     el.textContent = message;
     el.style.display = 'block';
     el.style.opacity = '1';

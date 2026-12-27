@@ -39,6 +39,38 @@
   }
 }
 
+/* 元件主題：由 <body data-theme="…"> 決定各元件的色組，換主題只改這裡。
+   :root 為預設（後台舊色），前台以 data-theme="storefront" 覆蓋。 */
+:root,
+[data-theme="admin"] {
+  --toast-success: var(--color-sage);
+  --toast-error: #DC2626;
+  --toast-warning: var(--color-apricot);
+  --toast-info: #4B5563;
+  --toast-radius: 0.75rem;
+  --toast-shadow: 0 10px 15px -3px rgb(0 0 0 / 0.1), 0 4px 6px -4px rgb(0 0 0 / 0.1);
+}
+
+[data-theme="storefront"] {
+  --toast-success: var(--color-pine);
+  --toast-error: var(--color-rouge);
+  --toast-warning: var(--color-turmeric);
+  --toast-info: var(--color-ink);
+  --toast-radius: 0.375rem;
+  --toast-shadow: 0 6px 20px rgba(31, 43, 58, 0.19);
+}
+
+.toast {
+  color: #fff;
+  background-color: var(--toast-info);
+  border-radius: var(--toast-radius);
+  box-shadow: var(--toast-shadow);
+}
+.toast[data-type="success"] { background-color: var(--toast-success); }
+.toast[data-type="error"] { background-color: var(--toast-error); }
+.toast[data-type="warning"] { background-color: var(--toast-warning); }
+.toast[data-type="info"] { background-color: var(--toast-info); }
+
 /* Vue 掛載前隱藏 in-DOM template，避免 {{ }} 與 v-if 各分支閃現。
    刻意不放進 @layer 並加 !important，才能壓過 #app 上的 flex 等 utility。
    Vue 掛載時會自動移除 v-cloak。 */

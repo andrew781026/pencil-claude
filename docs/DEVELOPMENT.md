@@ -189,6 +189,7 @@ CREATE TABLE IF NOT EXISTS your_table (
 - 中文直排標題用 `vertical` utility（`writing-mode: vertical-rl`），只用於首頁 hero、品牌段、登入、購物車空狀態、404
 - 圓角：圖片 2px、按鈕與輸入框 `rounded-md`、彈窗 10px；卡片不加陰影
 - 後台沿用舊色票（rose／cream／sage…），**不要在後台頁面使用前台 token**；修改前後台共用檔（`head.ejs`、`notification.*`、`api.js`、`auth.js`）時要一併檢查後台
+- **元件主題**：`<body data-theme="storefront">`（前台）／`data-theme="admin"`（後台）決定共用元件的色組。主題變數寫在 `input.css`（目前有 Toast 的 `--toast-success`／`-error`／`-warning`／`-info`／`-radius`／`-shadow`），共用元件只用 `.toast` 這類語意 class，不寫死顏色；要換色或新增主題，改 `input.css` 的 `[data-theme=…]` 區塊即可
 - 設計稿在 `design/storefront.pen`（以 Pencil 開啟），改版前先改稿
 - **z-index 層級**：頁首 `z-50`、刪除確認 modal `z-[60]`、Splash `z-[90]`、首次進站開場 `z-[95]`、Toast `z-[100]`
 - **localStorage key**：`flower_token`、`flower_user`、`flower_session_id`、`flower_intro_seen`（開場已看過）
