@@ -126,6 +126,40 @@ test.describe('結帳流程', () => {
     await shot(page, testInfo, 'order-detail-with-shipping');
   });
 
+  test('訪客加入購物車 → 結帳時註冊 → 購物車保留並回到結帳頁', async ({ page, request }, testInfo) => {
+    const products = await getProducts(request);
+    const lily = products.find((p) => p.name === '白色百合花禮盒');
+
+    // 訪客加入 2 件
+    await page.goto(`/products/${lily.id}`);
+    await waitForVue(page);
+    await page.getByRole('button', { name: '增加數量' }).click();
+    await page.getByRole('button', { name: '加入購物車' }).click();
+    await expect(cartBadge(page)).toHaveText('1');
+
+    await page.goto('/cart');
+    await page.getByRole('button', { name: '前往結帳' }).click();
+    await expect(page).toHaveURL(/\/login\?redirect=%2Fcheckout|\/login\?redirect=\/checkout/);
+    await waitForVue(page);
+    await shot(page, testInfo, 'guest-to-login');
+
+    // 在登入頁註冊新帳號
+    await page.getByRole('tab', { name: '註冊新帳號' }).click();
+    await page.locator('#register-name').fill('訪客轉會員');
+    await page.locator('#register-email').fill(`guest-${Date.now()}@example.com`);
+    await page.locator('#register-password').fill('flower-123');
+    await page.getByRole('button', { name: '建立帳號' }).click();
+
+    // 回到結帳頁，訪客時加入的商品還在
+    await expect(page).toHaveURL(/\/checkout$/);
+    await waitForVue(page);
+    const summary = page.locator('aside').filter({ hasText: '這次的花' });
+    await expect(summary).toContainText(lily.name);
+    await expect(summary).toContainText(`NT$ ${(lily.price * 2).toLocaleString()}`);
+    await expect(cartBadge(page)).toHaveText('1');
+    await shot(page, testInfo, 'checkout-after-register');
+  });
+
   test('未登入直接開結帳頁會被導向登入', async ({ page }, testInfo) => {
     await page.goto('/checkout');
     await expect(page).toHaveURL(/\/login\?redirect=%2Fcheckout/);

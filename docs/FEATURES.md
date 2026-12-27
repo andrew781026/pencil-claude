@@ -37,6 +37,7 @@
 - 密碼以 bcrypt 雜湊儲存（正式環境 salt rounds = 10，測試環境 = 1）
 - 新使用者 role 固定為 `'user'`，無法透過 API 建立 admin
 - Email 唯一性由資料庫 UNIQUE 約束保證
+- 註冊成功時同樣依 `X-Session-Id` 合併訪客購物車，回傳 `cart_merged`
 
 **錯誤情境**：
 
@@ -60,6 +61,7 @@
 
 **業務邏輯**：
 - 使用 `bcrypt.compareSync()` 比對密碼
+- 登入成功時，若帶 `X-Session-Id`，把該訪客購物車併入會員購物車（`src/utils/cartMerge.js`），回傳 `cart_merged`（併入品項數）；登入失敗不合併
 - 無論是 email 不存在或密碼錯誤，一律回 401 + 相同訊息
 - Token 有效期 7 天，payload 包含 `{ userId, email, role }`
 
@@ -526,7 +528,7 @@
 - **運費單獨列出**：購物車、結帳、訂單詳情、後台訂單詳情皆分列「商品小計／運費／總計」；綠界付款明細也多列一項「運費 x1」
 - **付款結果橫幅**：由 `?payment=` 參數決定，`success` 綠、`failed` 紅、`cancel`／`pending` 黃；`pending` 且訂單仍待付款時會自動呼叫 `check-payment`
 - **訂單狀態標籤**：pending 待付款（薑黃）、paid 已付款（松綠）、failed 付款失敗（胭脂）
-- **訪客購物車**：以 localStorage 的 `flower_session_id` 識別；登入後改用會員購物車，**訪客購物車不會合併**進會員購物車
+- **訪客購物車**：以 localStorage 的 `flower_session_id` 識別；登入或註冊時自動併入會員購物車（同商品數量相加、不超過庫存，已售完的不併入），合併後清空訪客購物車。因此訪客按「前往結帳」→ 登入／註冊 → 回到結帳頁時，商品仍在
 - **無障礙**：鍵盤 focus 顯示胭脂色外框；Toast 為 `role="status"`；系統開啟「減少動態效果」時 hero 不做逐字淡入
 
 ---
@@ -535,6 +537,5 @@
 
 | 問題 | 影響 | 位置 |
 |------|------|------|
-| 訪客購物車登入後消失 | 訪客加入的品項在登入後看不到（仍存在 DB，以 session_id 歸屬） | `src/routes/cartRoutes.js`、`authRoutes.js` |
 | 綠界 ReturnURL 無對應路由 | `/ecpay/notify` 未實作；本地端以主動查詢取代，部署到公開網址時應補上 | `src/utils/ecpay.js` |
 | 註冊固定 bcrypt 10 rounds | 不受 `NODE_ENV=test` 影響，測試較慢 | `src/routes/authRoutes.js` |
