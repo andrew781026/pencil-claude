@@ -301,6 +301,8 @@ npx playwright test e2e/cart.spec.js --project=desktop   # 只跑單一檔案／
 | `e2e/splash-intro.spec.js` | Splash：Vue 未載入時顯示、掛載後移除；開場：首次進首頁顯示、進入花店／略過／Esc 關閉並記錄、鎖捲動與焦點、非首頁不顯示、減少動態效果 |
 | `e2e/template-flash.spec.js` | 攔下 Vue CDN，確認前台、需登入頁、後台在 Vue 掛載前都不露出 `{{ }}`；Vue 載入後正常顯示 |
 
+> **以 Playwright MCP 手動驗收（含綠界真實付款）**：見 [e2e-mcp-prompt.md](./e2e-mcp-prompt.md)，貼給 Claude Code 即可依步驟操作並產出報告。
+
 共用工具在 `e2e/helpers.js`：API 註冊／登入、寫入 localStorage 登入狀態、API 建單、`shot()` 具名全頁截圖、`waitForVue()`。
 
 > **預設已看過首次進站開場**：`playwright.config.js` 的 `use.storageState` 預先寫入 `flower_intro_seen`，其他案例進首頁不會被開場擋住。要測開場時以 `test.use({ storageState: { cookies: [], origins: [] } })` 模擬全新瀏覽器。
