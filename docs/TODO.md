@@ -14,7 +14,7 @@
 
 | 項目 | PR | 狀態 |
 |------|----|------|
-| — | — | 目前沒有待審核的 PR |
+| CI：`.env` 改由 GitHub Secrets／Variables 產生 | [#22](https://github.com/andrew781026/pencil-claude/pull/22) | 等 CI 與審核 |
 
 ---
 
