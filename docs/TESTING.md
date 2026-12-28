@@ -333,9 +333,20 @@ npx playwright test e2e/cart.spec.js --project=desktop   # 只跑單一檔案／
 |-----|------|
 | `API 測試（Vitest）` | `npm ci` → `npm run css:build` → `npm test`（`JWT_SECRET`、`NODE_ENV=test` 由 workflow 提供；`DB_PATH` 指向 `.ci/`，不用專案資料庫） |
 | `E2E 測試（Playwright）` | `npm ci` → 安裝 Chromium（依 Playwright 版本快取）與中文字型 → `npm run test:e2e` |
+| `發佈 E2E 報告（GitHub Pages）` | 只在 `main` 的 push／手動執行時跑：把 HTML 報告發佈到 GitHub Pages，**E2E 成功或失敗都發佈** |
 
 - CI 上 Playwright 會：失敗重試 1 次、禁止殘留 `test.only`、以 `github` reporter 在 PR 上標註失敗位置
 - 每次執行（含失敗）都會上傳兩個 artifact，保留 14 天：
   - `e2e-report`：HTML 報告，下載解壓後開 `index.html`
   - `e2e-results`：每個案例的 `video.webm` 與逐步截圖
 - 下載位置：PR 的 Checks → 點該次 CI → 頁面底部 Artifacts；或 `gh run download <run-id>`
+
+### 線上 E2E 報告（GitHub Pages）
+
+**https://andrew781026.github.io/pencil-claude/** 永遠是 `main` 最新一次 E2E 的 HTML 報告，供事後查核：
+
+- 每個案例（含失敗與重試）都有錄影與逐步截圖，在報告中點案例即可播放；失敗案例另附 trace。
+- `playwright.config.js` 的 `video: 'on'` 是刻意的：成功的案例也要留影片，請勿改為 `retain-on-failure`。
+- PR 的執行不會發佈（`github-pages` 環境只允許 `main`），PR 的報告請下載 artifact。
+- 下一次 `main` 執行會覆蓋報告；要找更早的紀錄，到該次 Actions 執行下載 artifact（保留 14 天）。
+- 報告是公開網頁，內容只有 E2E 隔離資料庫裡的測試資料。

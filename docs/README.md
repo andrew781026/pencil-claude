@@ -75,6 +75,7 @@ npm run openapi
 
 - **不可直接在 `main` commit／push**（GitHub 已開分支保護）。每次修改開新分支，推上後開 PR 送審，審核通過才合併。詳見 [DEVELOPMENT.md](./DEVELOPMENT.md#git-分支與-pr-流程)。
 - 每個 PR 由 GitHub Actions 自動跑 API 測試與 E2E 測試，錄影與截圖可在該次執行的 Artifacts 下載。
+- `main` 最新一次 E2E 報告（含每個案例的錄影，成功失敗都有）發佈在 GitHub Pages：https://andrew781026.github.io/pencil-claude/
 - 功能開發先在 `docs/plans/` 寫計畫，完成後移至 `docs/plans/archive/`，並更新 `FEATURES.md`、`CHANGELOG.md`。
 - 還沒做或待決定的事記在 [TODO.md](./TODO.md)；完成後移到「已完成」並附上 PR 編號。
 

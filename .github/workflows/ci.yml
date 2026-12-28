@@ -99,3 +99,36 @@ jobs:
           name: e2e-results
           path: e2e/results/
           retention-days: 14
+
+      # 只有 main 的 push／手動執行才發佈到 GitHub Pages（github-pages 環境限定 main）
+      # 測試失敗也要發佈，方便事後查核錄影
+      - name: 打包 HTML 報告供 GitHub Pages 發佈
+        if: ${{ !cancelled() && github.ref == 'refs/heads/main' && github.event_name != 'pull_request' }}
+        uses: actions/upload-pages-artifact@v5
+        with:
+          path: e2e/report/
+          retention-days: 14
+
+  deploy-report:
+    name: 發佈 E2E 報告（GitHub Pages）
+    needs: e2e
+    # 不論 E2E 成功或失敗都發佈；被取消時略過（若 e2e 在跑測試前就失敗、沒產生報告，此工作會跟著失敗）
+    if: ${{ !cancelled() && needs.e2e.result != 'skipped' && github.ref == 'refs/heads/main' && github.event_name != 'pull_request' }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.deploy.outputs.page_url }}
+    concurrency:
+      group: pages
+      cancel-in-progress: false
+    steps:
+      - name: 發佈到 GitHub Pages
+        id: deploy
+        uses: actions/deploy-pages@v5
+
+      - name: 寫入報告網址
+        run: echo "E2E 報告：${{ steps.deploy.outputs.page_url }}" >> "$GITHUB_STEP_SUMMARY"
