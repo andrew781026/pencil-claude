@@ -1,6 +1,9 @@
 // @ts-check
 const { defineConfig, devices } = require('@playwright/test');
 
+// 讀 .env（CI 由 GitHub Secrets 產生；本機自行建立），取 JWT_SECRET 等設定
+require('dotenv').config({ quiet: true });
+
 const PORT = 3101;
 const BASE_URL = `http://localhost:${PORT}`;
 
@@ -42,7 +45,7 @@ module.exports = defineConfig({
     env: {
       PORT: String(PORT),
       DB_PATH: 'e2e/.tmp/e2e.sqlite',
-      JWT_SECRET: 'e2e-secret',
+      JWT_SECRET: process.env.JWT_SECRET || 'e2e-secret',
       NODE_ENV: 'test',
       BASE_URL,
       FRONTEND_URL: BASE_URL,

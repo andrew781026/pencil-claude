@@ -331,8 +331,8 @@ npx playwright test e2e/cart.spec.js --project=desktop   # 只跑單一檔案／
 
 | Job | 內容 |
 |-----|------|
-| `API 測試（Vitest）` | `npm ci` → `npm run css:build` → `npm test`（`JWT_SECRET`、`NODE_ENV=test` 由 workflow 提供；`DB_PATH` 指向 `.ci/`，不用專案資料庫） |
-| `E2E 測試（Playwright）` | `npm ci` → 安裝 Chromium（依 Playwright 版本快取）與中文字型 → `npm run test:e2e` |
+| `API 測試（Vitest）` | 建立 `.env`（見 DEVELOPMENT.md「CI 的 .env」）→ `npm ci` → `npm run css:build` → `npm test`（`NODE_ENV=test` 由 workflow 提供；`DB_PATH` 指向 `.ci/`，不用專案資料庫） |
+| `E2E 測試（Playwright）` | 建立 `.env` → `npm ci` → 安裝 Chromium（依 Playwright 版本快取）與中文字型 → `npm run test:e2e` |
 | `發佈 E2E 報告（GitHub Pages）` | 只在 `main` 的 push／手動執行時跑：把 HTML 報告發佈到 GitHub Pages，**E2E 成功或失敗都發佈** |
 
 - CI 上 Playwright 會：失敗重試 1 次、禁止殘留 `test.only`、以 `github` reporter 在 PR 上標註失敗位置

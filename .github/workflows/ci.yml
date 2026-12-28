@@ -24,11 +24,16 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 10
     env:
-      JWT_SECRET: ci-test-secret
       NODE_ENV: test
       DB_PATH: ${{ github.workspace }}/.ci/api-test.sqlite
     steps:
       - uses: actions/checkout@v7
+
+      - name: 建立 .env（JWT_SECRET 取自 Secrets、ECPAY_ENV 取自 Variables）
+        uses: ./.github/actions/write-dotenv
+        with:
+          jwt-secret: ${{ secrets.JWT_SECRET }}
+          ecpay-env: ${{ vars.ECPAY_ENV || 'staging' }}
 
       - uses: actions/setup-node@v7
         with:
@@ -51,6 +56,12 @@ jobs:
     timeout-minutes: 20
     steps:
       - uses: actions/checkout@v7
+
+      - name: 建立 .env（JWT_SECRET 取自 Secrets、ECPAY_ENV 取自 Variables）
+        uses: ./.github/actions/write-dotenv
+        with:
+          jwt-secret: ${{ secrets.JWT_SECRET }}
+          ecpay-env: ${{ vars.ECPAY_ENV || 'staging' }}
 
       - uses: actions/setup-node@v7
         with:
