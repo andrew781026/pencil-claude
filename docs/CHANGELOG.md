@@ -5,6 +5,7 @@
 ## [Unreleased]
 
 ### Added
+- CI 新增 `發佈 E2E 報告（GitHub Pages）` job：`main` 每次執行後把 Playwright HTML 報告（含每個案例錄影、截圖，成功失敗皆錄）發佈到 https://andrew781026.github.io/pencil-claude/，E2E 失敗也照樣發佈，供事後查核
 - `docs/e2e-mcp-prompt.md`：交給 Playwright MCP 的 E2E 驗收提示詞，涵蓋前台瀏覽、購物車與運費、註冊登入、結帳並在綠界 staging 以測試卡真實付款、我的訂單、權限、後台（桌機＋手機）
 - 專案 MCP 設定 `.mcp.json`：Playwright MCP（`@playwright/mcp@latest`），供 Claude Code 操作瀏覽器檢查頁面
 - 綠界付款結果通知 `POST /ecpay/notify`（ReturnURL）：驗證 CheckMacValue 與 MerchantID，RtnCode=1、非模擬付款且金額相符時把待付款訂單改為已付款；冪等處理重送；回純文字 `1|OK`

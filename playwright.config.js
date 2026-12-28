@@ -18,7 +18,7 @@ module.exports = defineConfig({
     : [['list'], ['html', { outputFolder: 'e2e/report', open: 'never' }]],
   use: {
     baseURL: BASE_URL,
-    video: 'on',
+    video: 'on', // 成功或失敗都錄影，報告發佈到 GitHub Pages 供事後查核；勿改為 retain-on-failure
     screenshot: 'on',
     trace: 'retain-on-failure',
     locale: 'zh-TW',
