@@ -5,6 +5,7 @@
 ## [Unreleased]
 
 ### Added
+- 專案 Claude Code 設定 `.claude/settings.json`：啟用官方 plugin `frontend-design@claude-plugins-official`，團隊成員開專案時提示安裝
 - CI 新增 `發佈 E2E 報告（GitHub Pages）` job：`main` 每次執行後把 Playwright HTML 報告（含每個案例錄影、截圖，成功失敗皆錄）發佈到 https://andrew781026.github.io/pencil-claude/，E2E 失敗也照樣發佈，供事後查核
 - `docs/e2e-mcp-prompt.md`：交給 Playwright MCP 的 E2E 驗收提示詞，涵蓋前台瀏覽、購物車與運費、註冊登入、結帳並在綠界 staging 以測試卡真實付款、我的訂單、權限、後台（桌機＋手機）
 - 專案 MCP 設定 `.mcp.json`：Playwright MCP（`@playwright/mcp@latest`），供 Claude Code 操作瀏覽器檢查頁面
