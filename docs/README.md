@@ -68,6 +68,7 @@ npm run openapi
 | `npm run css:build` | 編譯並壓縮 CSS |
 | `npm run test` | 執行 API 測試（Vitest） |
 | `npm run test:e2e` | 執行 E2E 測試（Playwright，desktop + mobile，錄影＋截圖） |
+| `npm run test:e2e:ecpay` | 真連綠界 staging 的 E2E（網路ATM 付款到回站已付款） |
 | `npm run test:e2e:report` | 開啟 E2E HTML 報告 |
 | `npm run openapi` | 生成 openapi.json |
 

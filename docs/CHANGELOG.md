@@ -5,6 +5,7 @@
 ## [Unreleased]
 
 ### Added
+- E2E `e2e/ecpay-webatm.spec.js`：依 skill `e2e-ecpay-checkout` 的流程，真連綠界 staging 以網路ATM（台灣土地銀行）模擬付款，驗證回站後訂單為已付款；新增 Playwright project `ecpay-live`（`@ecpay-live` 標記，desktop／mobile 排除）與 `npm run test:e2e:ecpay`；CI 以獨立步驟執行、失敗不擋合併，兩次執行的 blob 報告合併為同一份 HTML 報告（含錄影，發佈到 GitHub Pages）
 - CI 的 `.env` 改由 GitHub Secrets／Variables 產生：新增 composite action `.github/actions/write-dotenv`（以 `.env.example` 為底，`JWT_SECRET` 取自 secret、`ECPAY_ENV` 取自 variable 且只允許 `staging`）；API 測試不再於 workflow 寫死 `JWT_SECRET`，`playwright.config.js` 改讀 `.env` 的 `JWT_SECRET`（無則沿用 `e2e-secret`）
 - 專案 Claude Code 設定 `.claude/settings.json`：啟用官方 plugin `frontend-design@claude-plugins-official`，團隊成員開專案時提示安裝
 - 專案 skill `e2e-ecpay-checkout`（`.claude/skills/`）：以 Playwright MCP 測註冊到綠界網路ATM 付款的完整流程；截圖目錄 `docs/e2e-screenshots/` 加入 `.gitignore`
