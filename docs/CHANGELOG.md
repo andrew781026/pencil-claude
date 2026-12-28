@@ -5,6 +5,7 @@
 ## [Unreleased]
 
 ### Added
+- frontend-design skill 改為放進專案 `.claude/skills/frontend-design/`（複製自官方 plugin 1.1.1，附 Apache 2.0 `LICENSE.txt`），移除 `.claude/settings.json` 的 plugin 啟用設定，避免與 plugin 版重複
 - E2E `e2e/ecpay-webatm.spec.js`：依 skill `e2e-ecpay-checkout` 的流程，真連綠界 staging 以網路ATM（台灣土地銀行）模擬付款，驗證回站後訂單為已付款；新增 Playwright project `ecpay-live`（`@ecpay-live` 標記，desktop／mobile 排除）與 `npm run test:e2e:ecpay`；CI 以獨立步驟執行、失敗不擋合併，兩次執行的 blob 報告合併為同一份 HTML 報告（含錄影，發佈到 GitHub Pages）
 - CI 的 `.env` 改由 GitHub Secrets／Variables 產生：新增 composite action `.github/actions/write-dotenv`（以 `.env.example` 為底，`JWT_SECRET` 取自 secret、`ECPAY_ENV` 取自 variable 且只允許 `staging`）；API 測試不再於 workflow 寫死 `JWT_SECRET`，`playwright.config.js` 改讀 `.env` 的 `JWT_SECRET`（無則沿用 `e2e-secret`）
 - 專案 Claude Code 設定 `.claude/settings.json`：啟用官方 plugin `frontend-design@claude-plugins-official`，團隊成員開專案時提示安裝
