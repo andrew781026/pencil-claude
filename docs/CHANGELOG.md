@@ -5,7 +5,7 @@
 ## [Unreleased]
 
 ### Added
-- 專案 MCP 設定 `.mcp.json`：Playwright MCP（`@playwright/mcp@0.0.88`），供 Claude Code 操作瀏覽器檢查頁面
+- 專案 MCP 設定 `.mcp.json`：Playwright MCP（`@playwright/mcp@latest`），供 Claude Code 操作瀏覽器檢查頁面
 - 綠界付款結果通知 `POST /ecpay/notify`（ReturnURL）：驗證 CheckMacValue 與 MerchantID，RtnCode=1、非模擬付款且金額相符時把待付款訂單改為已付款；冪等處理重送；回純文字 `1|OK`
 - `orders` 新增 `ecpay_trade_no`（綠界交易編號）、`paid_at`（付款時間），由 ReturnURL 或 QueryTradeInfo 寫入
 - Splash 首屏載入（前台每頁）：直排品牌字＋花莖線載入動畫，Vue 掛載後淡出；延遲 300ms 才出現，快速載入不閃現
