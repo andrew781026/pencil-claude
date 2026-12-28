@@ -1,0 +1,38 @@
+name: 建立 .env
+description: 以 .env.example 為底產生 .env；JWT_SECRET 取自 GitHub Secrets，ECPAY_ENV 取自 GitHub Variables
+
+inputs:
+  jwt-secret:
+    description: secrets.JWT_SECRET；取不到（例如 fork 的 PR）時改用本次執行的隨機值
+    required: false
+    default: ''
+  ecpay-env:
+    description: vars.ECPAY_ENV；CI 只允許 staging
+    required: false
+    default: staging
+
+runs:
+  using: composite
+  steps:
+    - shell: bash
+      env:
+        JWT_SECRET: ${{ inputs.jwt-secret }}
+        ECPAY_ENV: ${{ inputs.ecpay-env }}
+      run: |
+        if [ -z "$JWT_SECRET" ]; then
+          echo "::warning::未取得 secrets.JWT_SECRET（例如 fork 的 PR），改用本次執行的隨機值"
+          JWT_SECRET=$(openssl rand -hex 32)
+          echo "::add-mask::$JWT_SECRET"
+        fi
+        if [ "$ECPAY_ENV" != "staging" ]; then
+          echo "::error::CI 只能使用綠界 staging（目前 ECPAY_ENV=${ECPAY_ENV}）"
+          exit 1
+        fi
+        # .env.example 其餘值（綠界商店代號／金鑰為公開的 staging 測試值）照抄；前台與 API 同源，FRONTEND_URL 指向 3001
+        sed -e "s|^JWT_SECRET=.*|JWT_SECRET=${JWT_SECRET}|" \
+            -e "s|^ECPAY_ENV=.*|ECPAY_ENV=${ECPAY_ENV}|" \
+            -e "s|^FRONTEND_URL=.*|FRONTEND_URL=http://localhost:3001|" \
+            .env.example > .env
+        echo >> .env
+        chmod 600 .env
+        echo "已建立 .env：$(grep -c '=' .env) 個變數（ECPAY_ENV=${ECPAY_ENV}）"

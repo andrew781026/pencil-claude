@@ -159,6 +159,21 @@ CREATE TABLE IF NOT EXISTS your_table (
 | `ECPAY_HASH_IV` | 綠界 HashIV | 選填 | 測試特店向量（見 `src/utils/ecpay.js`） |
 | `ECPAY_ENV` | 綠界環境：`staging` 或 `production` | 選填 | `staging` |
 
+### CI（GitHub Actions）的 `.env`
+
+CI 不進版控 `.env`，而是每次執行時由 `.github/actions/write-dotenv` 以 `.env.example` 為底產生：
+
+| 變數 | 來源 | 設定位置 |
+|------|------|----------|
+| `JWT_SECRET` | Repository **secret** `JWT_SECRET`（隨機 64 字元 hex） | Settings → Secrets and variables → Actions → Secrets |
+| `ECPAY_ENV` | Repository **variable** `ECPAY_ENV`（`staging`） | 同上 → Variables |
+| 其餘 | `.env.example` 原值（綠界商店代號／金鑰為公開的 staging 測試值）；`FRONTEND_URL` 改為 `http://localhost:3001` | — |
+
+- `ECPAY_ENV` 不是 `staging` 時，該步驟直接失敗，CI 不會連到綠界正式環境
+- 取不到 secret（例如 fork 發的 PR）時，以該次執行的隨機值代替，並在 log 留 warning
+- 更換 `JWT_SECRET`：`openssl rand -hex 32 | gh secret set JWT_SECRET`（只影響 CI，不影響本機或正式環境）
+- API 測試與 E2E（`playwright.config.js` 會讀 `.env`，把 `JWT_SECRET` 帶給測試伺服器）都使用這份 `.env`
+
 > `BASE_URL` 也用於組綠界的 `ReturnURL`、`ClientBackURL`，需為瀏覽器可開啟的網址。部署時應設為 `https://<網域>`（不帶 port）：綠界只會把付款結果通知送到 443 port 的合法網域，且主機不可放在 CDN 後方，否則 `POST /ecpay/notify` 收不到通知。
 
 ## 前端開發規範
