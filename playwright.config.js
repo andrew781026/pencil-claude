@@ -33,8 +33,10 @@ module.exports = defineConfig({
     timezoneId: 'Asia/Taipei',
   },
   projects: [
-    { name: 'desktop', use: { ...devices['Desktop Chrome'], viewport: { width: 1440, height: 900 } } },
-    { name: 'mobile', use: { ...devices['iPhone 13'], browserName: 'chromium' } },
+    // 真連綠界 staging 的案例標 @ecpay-live，只在 ecpay-live project 跑（npm run test:e2e:ecpay）
+    { name: 'desktop', grepInvert: /@ecpay-live/, use: { ...devices['Desktop Chrome'], viewport: { width: 1440, height: 900 } } },
+    { name: 'mobile', grepInvert: /@ecpay-live/, use: { ...devices['iPhone 13'], browserName: 'chromium' } },
+    { name: 'ecpay-live', grep: /@ecpay-live/, use: { ...devices['Desktop Chrome'], viewport: { width: 1440, height: 900 } } },
   ],
   webServer: {
     // 每次以全新的 E2E 資料庫啟動，不碰專案根目錄的 database.sqlite

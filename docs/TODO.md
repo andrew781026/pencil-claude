@@ -14,7 +14,7 @@
 
 | 項目 | PR | 狀態 |
 |------|----|------|
-| — | — | 目前沒有待審核的 PR |
+| 新增真連綠界 staging 的網路ATM 付款 E2E（`ecpay-live`，CI 失敗不擋合併） | [#24](https://github.com/andrew781026/pencil-claude/pull/24) | 等 CI 與審核 |
 
 ---
 

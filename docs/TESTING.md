@@ -277,7 +277,8 @@ DB_PATH=/tmp/api-test.sqlite JWT_SECRET=test-secret npm test
 以真實瀏覽器走過前台主要流程，**每個案例都會錄影並截圖**。
 
 ```bash
-npm run test:e2e          # 執行全部 E2E（desktop 1440×900 + mobile iPhone 13 兩組）
+npm run test:e2e          # 執行 E2E（desktop 1440×900 + mobile iPhone 13 兩組；不含真連綠界的案例）
+npm run test:e2e:ecpay    # 只跑真連綠界 staging 的案例（ecpay-live project）
 npm run test:e2e:report   # 開啟 HTML 報告，可逐案例看影片、截圖、trace
 npx playwright test e2e/cart.spec.js --project=desktop   # 只跑單一檔案／裝置
 ```
@@ -297,6 +298,7 @@ npx playwright test e2e/cart.spec.js --project=desktop   # 只跑單一檔案／
 | `e2e/cart.spec.js` | 訪客加入購物車與徽章、調整數量與免運進度、移除確認 modal、未登入結帳導向登入 |
 | `e2e/checkout.spec.js` | 登入 → 結帳表單驗證 → 建立訂單 → 導向綠界 → 我的訂單／訂單詳情出現待付款；未滿免運門檻時運費單獨列出並計入購物車、結帳、綠界與訂單金額；訪客加入購物車 → 結帳時註冊 → 商品保留並回到結帳頁 |
 | `e2e/order-result.spec.js` | 付款成功、付款失敗、結果未回傳時自動查詢並可重新確認、不能看別人的訂單 |
+| `e2e/ecpay-webatm.spec.js` | **真連綠界 staging**（`@ecpay-live`，只在 `ecpay-live` project 跑）：註冊 → 登出再登入 → 首頁加入迷你多肉組合盆 → 結帳 → 綠界選網路ATM／台灣土地銀行 → 前往付款 → 模擬銀行頁 Save → 綠界付款成功 → 返回商店顯示已付款。對應 skill `e2e-ecpay-checkout` |
 | `e2e/admin.spec.js` | 管理員進入商品／訂單管理、一般會員被擋、商品新增／刪除視窗與訂單詳情視窗為對話框且欄位有標籤（商品視窗案例僅桌機，後台尚無手機版排版） |
 | `e2e/splash-intro.spec.js` | Splash：Vue 未載入時顯示、掛載後移除；開場：首次進首頁顯示、進入花店／略過／Esc 關閉並記錄、鎖捲動與焦點、非首頁不顯示、減少動態效果 |
 | `e2e/template-flash.spec.js` | 攔下 Vue CDN，確認前台、需登入頁、後台在 Vue 掛載前都不露出 `{{ }}`；Vue 載入後正常顯示 |
@@ -313,7 +315,7 @@ npx playwright test e2e/cart.spec.js --project=desktop   # 只跑單一檔案／
 
 ### 外部服務
 
-- 綠界付款頁（`https://payment-stage.ecpay.com.tw/**`）以 `page.route` 攔截，回傳替身頁面，並斷言送出的表單含 `MerchantTradeNo`、`CheckMacValue`。
+- 除 `e2e/ecpay-webatm.spec.js` 外，綠界付款頁（`https://payment-stage.ecpay.com.tw/**`）以 `page.route` 攔截，回傳替身頁面，並斷言送出的表單含 `MerchantTradeNo`、`CheckMacValue`。
 - `POST /api/orders/:id/check-payment` 會由伺服器向綠界查詢，E2E 在瀏覽器端以 `page.route` 回傳 mock 結果。
 
 ### 產出
@@ -332,7 +334,7 @@ npx playwright test e2e/cart.spec.js --project=desktop   # 只跑單一檔案／
 | Job | 內容 |
 |-----|------|
 | `API 測試（Vitest）` | 建立 `.env`（見 DEVELOPMENT.md「CI 的 .env」）→ `npm ci` → `npm run css:build` → `npm test`（`NODE_ENV=test` 由 workflow 提供；`DB_PATH` 指向 `.ci/`，不用專案資料庫） |
-| `E2E 測試（Playwright）` | 建立 `.env` → `npm ci` → 安裝 Chromium（依 Playwright 版本快取）與中文字型 → `npm run test:e2e` |
+| `E2E 測試（Playwright）` | 建立 `.env` → `npm ci` → 安裝 Chromium（依 Playwright 版本快取）與中文字型 → `npm run test:e2e` → `npm run test:e2e:ecpay`（**失敗不擋合併**，job 仍顯示成功，另留 warning 與 summary）→ 兩次的 blob 報告合併成一份 HTML 報告 |
 | `發佈 E2E 報告（GitHub Pages）` | 只在 `main` 的 push／手動執行時跑：把 HTML 報告發佈到 GitHub Pages，**E2E 成功或失敗都發佈** |
 
 - CI 上 Playwright 會：失敗重試 1 次、禁止殘留 `test.only`、以 `github` reporter 在 PR 上標註失敗位置
