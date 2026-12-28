@@ -5,6 +5,7 @@
 ## [Unreleased]
 
 ### Added
+- `docs/e2e-mcp-prompt.md`：交給 Playwright MCP 的 E2E 驗收提示詞，涵蓋前台瀏覽、購物車與運費、註冊登入、結帳並在綠界 staging 以測試卡真實付款、我的訂單、權限、後台（桌機＋手機）
 - 專案 MCP 設定 `.mcp.json`：Playwright MCP（`@playwright/mcp@latest`），供 Claude Code 操作瀏覽器檢查頁面
 - 綠界付款結果通知 `POST /ecpay/notify`（ReturnURL）：驗證 CheckMacValue 與 MerchantID，RtnCode=1、非模擬付款且金額相符時把待付款訂單改為已付款；冪等處理重送；回純文字 `1|OK`
 - `orders` 新增 `ecpay_trade_no`（綠界交易編號）、`paid_at`（付款時間），由 ReturnURL 或 QueryTradeInfo 寫入
