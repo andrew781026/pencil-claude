@@ -229,25 +229,17 @@ Vue 從 unpkg 載入，鎖定完整版號並帶 SRI，**不會自動升級**。�
 - 使用 `@latest`，每次啟動自動取最新版；若遇到新版不相容，再改為固定版本號並走 PR
 - 自動化測試仍以 `npm run test:e2e`（`@playwright/test`）為準，MCP 只用於互動式檢查
 
-## Claude Code Plugin（專案層級）
+## Claude Code 專案 Skill
 
-`.claude/settings.json` 是團隊共用的 Claude Code 設定（會 commit；個人設定請放 `.claude/settings.local.json`，已被 git 忽略）。
-
-| Plugin | 來源 | 用途 |
-|--------|------|------|
-| `frontend-design` | `claude-plugins-official`（官方 marketplace） | 前端介面設計指引：做新頁面或改版時，讓 Claude 依明確的美學方向挑選字體、配色、版面，避免千篇一律的樣板感 |
-
-- 第一次在本專案開 Claude Code 時，若本機尚未安裝，會提示安裝；也可執行 `/plugin install frontend-design@claude-plugins-official`
-- 本專案前台已有既定設計（「直排花曆」，見 `design/storefront.pen` 與 `public/css/input.css` 的色票），使用此 plugin 時以既有設計為準
-
-### 專案 Skill
+`.claude/skills/` 下的 skill 隨 repo 共用，clone 後在本專案開 Claude Code 即可使用（輸入 `/<skill 名稱>` 或依描述自動觸發）。
 
 | Skill | 位置 | 用途 |
 |-------|------|------|
+| `frontend-design` | `.claude/skills/frontend-design/`（`SKILL.md`、`LICENSE.txt`） | 前端介面設計指引：做新頁面或改版時，依明確的美學方向挑選字體、配色、版面，避免樣板感。複製自 Anthropic 官方 plugin `frontend-design` 1.1.1（Apache 2.0，授權見 `LICENSE.txt`）；不會隨官方更新，要更新時手動覆蓋並走 PR。本專案前台已有既定設計（「直排花曆」，見 `design/storefront.pen` 與 `public/css/input.css` 的色票），以既有設計為準 |
 | `e2e-ecpay-checkout` | `.claude/skills/e2e-ecpay-checkout/SKILL.md` | 以 Playwright MCP 走註冊 → 登入 → 加入購物車 → 結帳 → 綠界 staging「網路ATM／台灣土地銀行」模擬付款 → 回站驗證已付款，每步截圖存 `docs/e2e-screenshots/<RUN_ID>/`（已被 git 忽略） |
 
-- 說「跑 E2E」「測綠界網路ATM」等即會觸發；也可輸入 `/e2e-ecpay-checkout`
-- 與 [e2e-mcp-prompt.md](./e2e-mcp-prompt.md) 的分工：該提示詞涵蓋完整主流程（信用卡付款、桌機＋手機）；此 skill 專測網路ATM 付款一條路徑
+- `e2e-ecpay-checkout`：說「跑 E2E」「測綠界網路ATM」等即會觸發；也可輸入 `/e2e-ecpay-checkout`
+- `e2e-ecpay-checkout` 與 [e2e-mcp-prompt.md](./e2e-mcp-prompt.md) 的分工：該提示詞涵蓋完整主流程（信用卡付款、桌機＋手機）；此 skill 專測網路ATM 付款一條路徑
 
 ## Git 分支與 PR 流程
 
