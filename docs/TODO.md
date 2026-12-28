@@ -26,16 +26,10 @@
 - 正式環境改用專屬的 `ECPAY_MERCHANT_ID`／`ECPAY_HASH_KEY`／`ECPAY_HASH_IV`，並設 `ECPAY_ENV=production`。
 - 用綠界廠商後台的「模擬付款」確認 `/ecpay/notify` 收得到（模擬付款不會把訂單改為已付款，看伺服器 log 即可）。
 
-### 2. 未登入開需登入頁面時，導向前 Vue 拋出 TypeError
+### 2. 後台沒有手機版排版
 
-- 2026-12-28 以 Playwright MCP 跑 E2E 時發現。未登入開 `/checkout`、`/orders` 時，console 會出現 `Cannot read properties of undefined (reading 'recipientName')`／`(reading 'length')`。仍會正常導向登入頁，使用者看不出問題，但 console 留下錯誤。
-- 原因：`public/js/pages/checkout.js`、`orders.js`、`order-detail.js` 的 `setup()` 一開頭就 `if (!Auth.requireAuth()) return {};`，模板拿不到綁定值就在導向前先渲染了。
-- 修法方向：未登入時 return 的物件仍要帶齊模板會用到的預設值，或在掛載 Vue 之前就導向。
-
-### 3. 小問題（E2E 順帶發現）
-
-- `/favicon.ico` 回 404，每頁 console 都有一則錯誤。
-- 後台「新增商品」視窗：欄位的 label 沒有關聯到輸入框（螢幕閱讀器念不出欄位名稱），視窗本身也沒有 `role="dialog"`。
+- 2026-12-28 修後台對話框時發現。390px 寬時側欄加表格超出畫面，商品表格的價格欄會蓋住「編輯／刪除」按鈕，手機上無法操作。
+- 目前 E2E「商品新增／刪除視窗」案例在 mobile 略過。要支援手機管理時再處理（例如表格改卡片式、側欄收合）。
 
 ---
 

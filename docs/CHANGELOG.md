@@ -40,6 +40,9 @@
 - 訂單詳情頁面（order-detail.ejs / order-detail.js）：原「付款成功/失敗」模擬按鈕改為「查詢付款狀態」與「前往付款」按鈕；從綠界導回時自動觸發付款狀態查詢
 
 ### Fixed
+- 未登入開 `/checkout`、`/orders`、`/orders/:id` 時，導向登入頁前 Vue 拋出 TypeError：頁面腳本原本在 `setup()` 內 `return {}`，模板讀到未定義的綁定值；改為未登入時不掛載 Vue。新增 E2E 斷言導向時 console 無錯誤
+- `/favicon.ico` 回 404：新增 `public/favicon.svg`、`public/favicon.ico`（胭脂色五瓣花），`head.ejs` 加上 `<link rel="icon">`；`tests/layout.test.js` 新增檢查
+- 後台無障礙：商品新增／編輯、刪除確認、訂單詳情三個視窗加上 `role="dialog"`、`aria-modal` 與名稱；商品表單 label 以 `for`／`id` 綁定輸入框；訂單詳情關閉鈕加 `aria-label`。新增 E2E 以角色與標籤操作
 - Vue CDN 未鎖定版本：前後台 layout 原本載入 `vue@3`（Vue 發新版時網站會未經測試自動換用），改為鎖定 `vue@3.5.48` 並加上 SRI `integrity`；新增 `tests/layout.test.js` 防止改回只寫大版本
 - 訪客購物車登入後消失：登入／註冊成功時依 `X-Session-Id` 把訪客購物車併入會員購物車（同商品數量相加、不超過庫存），回傳 `cart_merged`。原本訪客按「前往結帳」→ 登入後，結帳頁因購物車為空被導回購物車頁，訪客結帳流程等於中斷
 - 登入密碼錯誤看不到錯誤提示：`apiFetch()` 原本對所有 401 都整頁導向 `/login`，toast 來不及顯示；現在登入／註冊端點的 401 交給頁面顯示「Email 或密碼錯誤」，其他 API 的 401 仍視為登入失效並導向登入頁

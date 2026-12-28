@@ -1,9 +1,8 @@
 const { createApp, ref, onMounted } = Vue;
 
-createApp({
+// 未登入時 requireAuth() 會導向登入頁；此時不掛載 Vue，避免模板讀到未定義的綁定值而拋錯
+const app = createApp({
   setup() {
-    if (!Auth.requireAuth()) return {};
-
     const orders = ref([]);
     const loading = ref(true);
 
@@ -34,4 +33,6 @@ createApp({
 
     return { orders, loading, statusMap, formatDate };
   }
-}).mount('#app');
+});
+
+if (Auth.requireAuth()) app.mount('#app');

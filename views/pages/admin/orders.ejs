@@ -74,14 +74,14 @@
   <!-- Order Detail Modal -->
   <div v-if="detailVisible" class="fixed inset-0 z-50 flex items-center justify-center">
     <div class="absolute inset-0 bg-black/40" @click="detailVisible = false"></div>
-    <div class="relative bg-white rounded-2xl shadow-xl w-full max-w-2xl mx-4 p-6 max-h-[80vh] overflow-y-auto">
+    <div role="dialog" aria-modal="true" aria-label="訂單詳情" class="relative bg-white rounded-2xl shadow-xl w-full max-w-2xl mx-4 p-6 max-h-[80vh] overflow-y-auto">
       <div v-if="detailLoading" class="flex justify-center py-8">
         <div class="w-8 h-8 border-4 border-rose-primary border-t-transparent rounded-full animate-spin"></div>
       </div>
       <template v-else-if="detailOrder">
         <div class="flex items-start justify-between mb-4">
           <h3 class="text-lg font-semibold text-text-primary">訂單詳情</h3>
-          <button @click="detailVisible = false" class="text-text-muted hover:text-text-primary text-lg">&times;</button>
+          <button @click="detailVisible = false" aria-label="關閉" class="text-text-muted hover:text-text-primary text-lg">&times;</button>
         </div>
 
         <div class="space-y-4 text-sm">
