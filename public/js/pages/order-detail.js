@@ -1,9 +1,8 @@
 const { createApp, ref, computed, onMounted } = Vue;
 
-createApp({
+// 未登入時 requireAuth() 會導向登入頁；此時不掛載 Vue，避免模板讀到未定義的綁定值而拋錯
+const app = createApp({
   setup() {
-    if (!Auth.requireAuth()) return {};
-
     const el = document.getElementById('app');
     const orderId = el.dataset.orderId;
     const paymentResult = ref(el.dataset.paymentResult || null);
@@ -75,4 +74,6 @@ createApp({
 
     return { order, loading, paying, paymentResult, statusMap, paymentMessages, checkPayment, formatDate, orderSubtotal };
   }
-}).mount('#app');
+});
+
+if (Auth.requireAuth()) app.mount('#app');

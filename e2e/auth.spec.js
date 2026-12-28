@@ -88,4 +88,19 @@ test.describe('登入與註冊', () => {
     expect(await page.evaluate(() => localStorage.getItem('flower_token'))).toBeNull();
     await shot(page, testInfo, 'expired-session-redirect');
   });
+
+  test('未登入開需登入的頁面：導向登入前不拋出 JS 錯誤', async ({ page }) => {
+    // 頁面腳本若在未登入時仍掛載 Vue，模板會讀到未定義的綁定值而拋 TypeError
+    const errors = [];
+    page.on('pageerror', (e) => errors.push(e.message));
+    page.on('console', (m) => {
+      if (m.type() === 'error' && !m.text().startsWith('Failed to load resource')) errors.push(m.text());
+    });
+    for (const path of ['/checkout', '/orders', '/orders/not-a-real-id']) {
+      await page.goto(path);
+      await expect(page).toHaveURL(/\/login\?redirect=/);
+      await waitForVue(page);
+    }
+    expect(errors).toEqual([]);
+  });
 });

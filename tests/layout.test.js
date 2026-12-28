@@ -20,3 +20,19 @@ describe('Layout: Vue CDN script', () => {
     expect(front[1]).toBe(admin[1]);
   });
 });
+
+describe('Layout: favicon', () => {
+  it('serves /favicon.ico', async () => {
+    const res = await request(app).get('/favicon.ico');
+    expect(res.status).toBe(200);
+    expect(res.headers['content-type']).toMatch(/^image\//);
+  });
+
+  it.each([
+    ['front layout', '/'],
+    ['admin layout', '/admin/products'],
+  ])('%s declares an icon', async (_name, path) => {
+    const res = await request(app).get(path);
+    expect(res.text).toMatch(/<link rel="icon" href="\/favicon\.(ico|svg)"/);
+  });
+});

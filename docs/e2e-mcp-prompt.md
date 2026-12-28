@@ -70,7 +70,7 @@
 
 ### 0. 準備：後台新增便宜商品（只需桌機）
 1. 以管理員登入，到 /admin/products 按「+ 新增商品」。
-2. 填商品名稱「MCP 小雛菊」、描述「MCP E2E 測試商品」、價格 200、庫存 50、圖片 URL「/images/products/succulent.jpg」，按「儲存」。（此表單欄位沒有關聯的 label，依 snapshot 中欄位順序填寫。）
+2. 填商品名稱「MCP 小雛菊」、描述「MCP E2E 測試商品」、價格 200、庫存 50、圖片 URL「/images/products/succulent.jpg」，按「儲存」。（對話框「新增商品」中各欄位以標籤名稱定位。）
 3. 預期：列表出現「MCP 小雛菊 NT$ 200」。📸 然後登出。
 
 ### A. 首次進站開場（只需桌機 + 📱）
