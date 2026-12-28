@@ -50,3 +50,6 @@ e2e/report/
 
 # Playwright MCP 輸出（snapshot、console log）
 .playwright-mcp/
+
+# e2e-ecpay-checkout skill 截圖（只留本機）
+docs/e2e-screenshots/
