@@ -14,7 +14,7 @@
 
 | 項目 | PR | 狀態 |
 |------|----|------|
-| frontend-design skill 改放專案 `.claude/skills`，移除 plugin 啟用 | [#26](https://github.com/andrew781026/pencil-claude/pull/26) | 等 CI 與審核 |
+| — | — | 目前沒有待審核的 PR |
 
 ---
 
@@ -47,6 +47,7 @@
 
 | 日期 | 項目 | PR |
 |------|------|----|
+| 2026-12-28 | frontend-design skill 改放專案 `.claude/skills/frontend-design/`（官方 1.1.1，Apache 2.0），移除 plugin 啟用 | [#26](https://github.com/andrew781026/pencil-claude/pull/26) |
 | 2026-12-28 | 新增真連綠界 staging 的網路ATM 付款 E2E `e2e/ecpay-webatm.spec.js`（`ecpay-live` project，CI 失敗不擋合併，報告合併） | [#24](https://github.com/andrew781026/pencil-claude/pull/24) |
 | 2026-12-28 | CI 的 `.env` 改由 GitHub Secrets（`JWT_SECRET`）／Variables（`ECPAY_ENV`，只允許 staging）產生 | [#22](https://github.com/andrew781026/pencil-claude/pull/22) |
 | 2026-12-28 | 專案層級啟用 frontend-design plugin（`.claude/settings.json`）、新增專案 skill `e2e-ecpay-checkout` | [#20](https://github.com/andrew781026/pencil-claude/pull/20) |
