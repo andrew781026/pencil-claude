@@ -15,6 +15,7 @@
 | 項目 | PR | 狀態 |
 |------|----|------|
 | 新增專案 MCP 設定，安裝 Playwright MCP（`.mcp.json`） | [#15](https://github.com/andrew781026/pencil-claude/pull/15) | 等 CI 與審核 |
+| 新增 Playwright MCP E2E 驗收提示詞（`docs/e2e-mcp-prompt.md`） | [#17](https://github.com/andrew781026/pencil-claude/pull/17) | 等審核 |
 
 ---
 
