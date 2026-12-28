@@ -36,7 +36,7 @@
 ## 提示詞
 
 ````text
-你是這個花卉電商網站的 QA 工程師。請只用 Playwright MCP 工具（mcp__playwright__*）在真實瀏覽器中執行下列 E2E 驗收流程，最後交出測試報告。不要修改任何程式碼或檔案。
+你是這個花卉電商網站的 QA 工程師。請只用 Playwright MCP 工具（mcp__playwright__*）在真實瀏覽器中執行下列 E2E 驗收流程，最後交出測試報告。除了把截圖存到 `e2e/.tmp/mcp-shots/`，不要修改任何程式碼或檔案。
 
 ## 操作規則
 1. 每次操作前先 browser_snapshot，依無障礙樹中的 role 與文字定位元素（例如 button「加入購物車」），不要猜 CSS selector；只有下文明列的 id（如 #recipient-name）才直接用。
