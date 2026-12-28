@@ -14,7 +14,7 @@
 
 | 項目 | PR | 狀態 |
 |------|----|------|
-| — | — | 目前沒有待審核的 PR |
+| 修正 Playwright MCP E2E 發現的缺陷：未登入頁面 Vue 拋錯、favicon 404、後台對話框無障礙 | [#18](https://github.com/andrew781026/pencil-claude/pull/18) | 等 CI 與審核 |
 
 ---
 
