@@ -14,7 +14,7 @@
 
 | 項目 | PR | 狀態 |
 |------|----|------|
-| — | — | 目前沒有待審核的 PR |
+| frontend-design skill 改放專案 `.claude/skills`，移除 plugin 啟用 | [#26](https://github.com/andrew781026/pencil-claude/pull/26) | 等 CI 與審核 |
 
 ---
 
