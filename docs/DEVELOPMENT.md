@@ -203,6 +203,17 @@ Vue 從 unpkg 載入，鎖定完整版號並帶 SRI，**不會自動升級**。�
 3. 同時修改 `views/layouts/front.ejs` 與 `views/layouts/admin.ejs` 的 `src` 版號與 `integrity="sha384-…"`（兩者必須相同，`tests/layout.test.js` 會檢查）
 4. 開 PR，CI 的 E2E 全過才合併；雜湊錯誤時瀏覽器會拒絕載入 Vue，E2E 會全部失敗
 
+## MCP 伺服器（Claude Code）
+
+專案根目錄的 `.mcp.json` 是團隊共用的 MCP 設定，Claude Code 第一次在本專案啟動時會詢問是否啟用。
+
+| 名稱 | 指令 | 用途 |
+|------|------|------|
+| `playwright` | `npx -y @playwright/mcp@latest` | 讓 Claude 操作瀏覽器檢查頁面（點擊、填表、截圖、看 console）；先 `npm run start` 再請 Claude 開 `http://localhost:3001` |
+
+- 使用 `@latest`，每次啟動自動取最新版；若遇到新版不相容，再改為固定版本號並走 PR
+- 自動化測試仍以 `npm run test:e2e`（`@playwright/test`）為準，MCP 只用於互動式檢查
+
 ## Git 分支與 PR 流程
 
 - **禁止直接在 `main` commit 或 push**。GitHub 已對 `main` 開啟分支保護：必須經 PR 合併，管理員也不例外，且禁止 force push 與刪除
