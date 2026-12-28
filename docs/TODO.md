@@ -14,7 +14,7 @@
 
 | 項目 | PR | 狀態 |
 |------|----|------|
-| 專案層級啟用 frontend-design plugin、新增 e2e-ecpay-checkout skill | [#20](https://github.com/andrew781026/pencil-claude/pull/20) | 等 CI 與審核 |
+| — | — | 目前沒有待審核的 PR |
 
 ---
 
@@ -47,6 +47,7 @@
 
 | 日期 | 項目 | PR |
 |------|------|----|
+| 2026-12-28 | 專案層級啟用 frontend-design plugin（`.claude/settings.json`）、新增專案 skill `e2e-ecpay-checkout` | [#20](https://github.com/andrew781026/pencil-claude/pull/20) |
 | 2026-12-28 | CI 新增 E2E 報告發佈到 GitHub Pages（https://andrew781026.github.io/pencil-claude/ ，成功失敗皆錄影） | [#19](https://github.com/andrew781026/pencil-claude/pull/19) |
 | 2026-12-28 | 修正 Playwright MCP E2E 發現的缺陷：未登入頁面 Vue 拋錯、favicon 404、後台對話框無障礙 | [#18](https://github.com/andrew781026/pencil-claude/pull/18) |
 | 2026-12-28 | 新增 Playwright MCP E2E 驗收提示詞 `docs/e2e-mcp-prompt.md`，首次實跑並依結果修正；`.gitignore` 加入 `.playwright-mcp/` | [#17](https://github.com/andrew781026/pencil-claude/pull/17) |
