@@ -15,7 +15,7 @@
 | 項目 | PR | 狀態 |
 |------|----|------|
 | 新增專案 MCP 設定，安裝 Playwright MCP（`.mcp.json`） | [#15](https://github.com/andrew781026/pencil-claude/pull/15) | 等 CI 與審核 |
-| 新增 Playwright MCP E2E 驗收提示詞（`docs/e2e-mcp-prompt.md`） | [#17](https://github.com/andrew781026/pencil-claude/pull/17) | 等審核 |
+| 新增 Playwright MCP E2E 驗收提示詞（`docs/e2e-mcp-prompt.md`），依首次實跑結果修正 | [#17](https://github.com/andrew781026/pencil-claude/pull/17) | 等審核 |
 
 ---
 
@@ -26,6 +26,17 @@
 - `BASE_URL` 設為 `https://<網域>`、443 port、主機不在 CDN 後方。
 - 正式環境改用專屬的 `ECPAY_MERCHANT_ID`／`ECPAY_HASH_KEY`／`ECPAY_HASH_IV`，並設 `ECPAY_ENV=production`。
 - 用綠界廠商後台的「模擬付款」確認 `/ecpay/notify` 收得到（模擬付款不會把訂單改為已付款，看伺服器 log 即可）。
+
+### 2. 未登入開需登入頁面時，導向前 Vue 拋出 TypeError
+
+- 2026-12-28 以 Playwright MCP 跑 E2E 時發現。未登入開 `/checkout`、`/orders` 時，console 會出現 `Cannot read properties of undefined (reading 'recipientName')`／`(reading 'length')`。仍會正常導向登入頁，使用者看不出問題，但 console 留下錯誤。
+- 原因：`public/js/pages/checkout.js`、`orders.js`、`order-detail.js` 的 `setup()` 一開頭就 `if (!Auth.requireAuth()) return {};`，模板拿不到綁定值就在導向前先渲染了。
+- 修法方向：未登入時 return 的物件仍要帶齊模板會用到的預設值，或在掛載 Vue 之前就導向。
+
+### 3. 小問題（E2E 順帶發現）
+
+- `/favicon.ico` 回 404，每頁 console 都有一則錯誤。
+- 後台「新增商品」視窗：欄位的 label 沒有關聯到輸入框（螢幕閱讀器念不出欄位名稱），視窗本身也沒有 `role="dialog"`。
 
 ---
 
