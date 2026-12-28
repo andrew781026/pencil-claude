@@ -14,7 +14,7 @@
 
 | 項目 | PR | 狀態 |
 |------|----|------|
-| — | — | 目前沒有待審核的 PR |
+| 新增專案 MCP 設定，安裝 Playwright MCP（`.mcp.json`） | [#15](https://github.com/andrew781026/pencil-claude/pull/15) | 等 CI 與審核 |
 
 ---
 
